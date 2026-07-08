@@ -1,0 +1,119 @@
+.welcome-page {
+  --background: #09090B;
+}
+
+.welcome-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: calc(var(--ion-safe-area-top, 0px) + 48px) 28px
+    calc(var(--ion-safe-area-bottom, 0px) + 28px);
+}
+
+/* ─── Hero ─── */
+
+.welcome-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  h1 {
+    margin: 36px 0 12px;
+    color: #ffffff;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    line-height: 1.1;
+  }
+
+  > p {
+    margin: 0 0 32px;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+}
+
+.welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+
+  ion-icon {
+    font-size: 22px;
+    color: #ffffff;
+  }
+}
+
+.brand-name {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 19px;
+  letter-spacing: -0.3px;
+
+  strong {
+    color: #F59E0B;
+    font-weight: 800;
+  }
+}
+
+/* ─── Bullets ─── */
+
+.welcome-points {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 19px;
+    color: #F59E0B;
+  }
+}
+
+/* ─── Actions ─── */
+
+.welcome-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 40px;
+}
+
+.btn-primary {
+  --background: #FAFAFA;
+  --background-activated: #E4E4E7;
+  --color: #09090B;
+  --border-radius: 12px;
+  height: 52px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.btn-secondary {
+  --color: rgba(255, 255, 255, 0.7);
+  height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+}

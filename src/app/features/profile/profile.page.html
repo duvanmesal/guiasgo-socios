@@ -1,0 +1,134 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="content-section profile-layout">
+
+    <div class="page-intro">
+      <p class="eyebrow">Tu cuenta</p>
+      <h1>{{ session.currentUser()?.fullName }}</h1>
+      <p>{{ session.currentUser()?.email }}</p>
+    </div>
+
+    <div class="profile-loading" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <form (ngSubmit)="submit()" class="profile-form" novalidate *ngIf="!loading">
+      <h2 class="form-section-title">Perfil de guía</h2>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Sobre ti</ion-label>
+          <ion-textarea
+            name="bio"
+            [(ngModel)]="bio"
+            [autoGrow]="true"
+            rows="4"
+            placeholder="Tu experiencia como guía…"
+          ></ion-textarea>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.bio">{{ fieldErrors.bio }}</p>
+      </div>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Ciudad base</ion-label>
+          <ion-select
+            name="city"
+            [(ngModel)]="city"
+            placeholder="¿Dónde guías?"
+            interface="action-sheet"
+            [interfaceOptions]="{ header: 'Ciudad base' }"
+          >
+            <ion-select-option *ngFor="let option of cities" [value]="option">{{ option }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.city">{{ fieldErrors.city }}</p>
+      </div>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Idiomas</ion-label>
+          <ion-select name="languages" [(ngModel)]="languages" placeholder="Idiomas" [multiple]="true">
+            <ion-select-option *ngFor="let option of languageOptions" [value]="option">{{ option }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.languages">{{ fieldErrors.languages }}</p>
+      </div>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Especialidades</ion-label>
+          <ion-select name="specialties" [(ngModel)]="specialties" placeholder="Especialidades" [multiple]="true">
+            <ion-select-option *ngFor="let option of specialtyOptions" [value]="option">{{ option }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.specialties">{{ fieldErrors.specialties }}</p>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Tarifa por hora (COP)</ion-label>
+            <ion-input
+              type="number"
+              name="hourlyRate"
+              [(ngModel)]="hourlyRate"
+              inputmode="numeric"
+              min="1"
+            ></ion-input>
+          </ion-item>
+          <p class="field-error" *ngIf="fieldErrors.hourlyRate">{{ fieldErrors.hourlyRate }}</p>
+        </div>
+
+        <div>
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Años de experiencia</ion-label>
+            <ion-input
+              type="number"
+              name="yearsExperience"
+              [(ngModel)]="yearsExperience"
+              inputmode="numeric"
+              min="0"
+              max="60"
+            ></ion-input>
+          </ion-item>
+        </div>
+      </div>
+
+      <ion-text color="danger" *ngIf="errorMessage" class="error-text" role="alert">
+        {{ errorMessage }}
+      </ion-text>
+
+      <p class="success-text" *ngIf="successMessage" role="status">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        {{ successMessage }}
+      </p>
+
+      <ion-button type="submit" expand="block" class="btn-submit" [disabled]="saving">
+        <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+        <span *ngIf="!saving">Guardar cambios</span>
+      </ion-button>
+    </form>
+
+    <ion-button
+      expand="block"
+      fill="outline"
+      class="btn-logout"
+      (click)="logout()"
+      [disabled]="loggingOut"
+    >
+      <ion-icon name="log-out-outline" slot="start"></ion-icon>
+      Cerrar sesión
+    </ion-button>
+
+  </div>
+</ion-content>
+
+<ion-footer>
+  <app-tab-bar />
+</ion-footer>

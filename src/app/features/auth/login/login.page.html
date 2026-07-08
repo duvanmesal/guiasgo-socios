@@ -1,0 +1,69 @@
+<ion-content class="login-page" [fullscreen]="true">
+  <a class="floating-back" routerLink="/welcome" aria-label="Volver">
+    <ion-icon name="arrow-back"></ion-icon>
+  </a>
+  <div class="login-layout">
+
+    <div class="login-hero">
+      <div class="login-brand">
+        <div class="brand-icon">
+          <ion-icon name="compass"></ion-icon>
+        </div>
+        <div>
+          <span class="brand-name">GuiasGo<strong>Socios</strong></span>
+          <p class="brand-tagline">Tu trabajo como guia, en una sola app.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-form-panel">
+      <div class="login-form-inner">
+        <div class="form-heading">
+          <h1>Hola de nuevo</h1>
+          <p>Ingresa con tu cuenta de socio para continuar</p>
+        </div>
+
+        <form (ngSubmit)="submit()" class="auth-form">
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Correo electrónico</ion-label>
+            <ion-input
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="tu@email.com"
+              autocomplete="email"
+              required
+            ></ion-input>
+          </ion-item>
+
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Contraseña</ion-label>
+            <ion-input
+              type="password"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+            ></ion-input>
+          </ion-item>
+
+          <ion-text color="danger" *ngIf="errorMessage" class="error-text" role="alert">
+            {{ errorMessage }}
+          </ion-text>
+
+          <ion-button type="submit" expand="block" class="btn-submit" [disabled]="loading">
+            <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+            <span *ngIf="!loading">Ingresar</span>
+          </ion-button>
+
+          <p class="auth-alt-text">
+            ¿Aún no eres socio?
+            <a routerLink="/auth/register">Crear cuenta de guía</a>
+          </p>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

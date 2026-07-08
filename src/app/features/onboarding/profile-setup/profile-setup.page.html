@@ -1,0 +1,116 @@
+<ion-content class="profile-setup-page" [fullscreen]="true">
+  <div class="setup-layout">
+
+    <header class="setup-header">
+      <p class="eyebrow">Registro de socio</p>
+      <h1>Tu perfil profesional</h1>
+      <p class="subtitle">Esto es lo que verán los turistas al buscar guía.</p>
+    </header>
+
+    <app-onboarding-steps [current]="2" />
+
+    <form (ngSubmit)="submit()" class="setup-form" novalidate>
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Sobre ti</ion-label>
+          <ion-textarea
+            name="bio"
+            [(ngModel)]="bio"
+            [autoGrow]="true"
+            rows="4"
+            placeholder="Tu experiencia como guía, qué te apasiona mostrar, qué hace únicos tus recorridos…"
+          ></ion-textarea>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.bio">{{ fieldErrors.bio }}</p>
+      </div>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Ciudad base</ion-label>
+          <ion-select
+            name="city"
+            [(ngModel)]="city"
+            placeholder="¿Dónde guías?"
+            interface="action-sheet"
+            [interfaceOptions]="{ header: 'Ciudad base' }"
+          >
+            <ion-select-option *ngFor="let option of cities" [value]="option">{{ option }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.city">{{ fieldErrors.city }}</p>
+      </div>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Idiomas</ion-label>
+          <ion-select
+            name="languages"
+            [(ngModel)]="languages"
+            placeholder="¿En qué idiomas guías?"
+            [multiple]="true"
+          >
+            <ion-select-option *ngFor="let option of languageOptions" [value]="option">{{ option }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.languages">{{ fieldErrors.languages }}</p>
+      </div>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Especialidades</ion-label>
+          <ion-select
+            name="specialties"
+            [(ngModel)]="specialties"
+            placeholder="¿Qué tipo de recorridos ofreces?"
+            [multiple]="true"
+          >
+            <ion-select-option *ngFor="let option of specialtyOptions" [value]="option">{{ option }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.specialties">{{ fieldErrors.specialties }}</p>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Tarifa por hora (COP)</ion-label>
+            <ion-input
+              type="number"
+              name="hourlyRate"
+              [(ngModel)]="hourlyRate"
+              placeholder="80000"
+              inputmode="numeric"
+              min="1"
+            ></ion-input>
+          </ion-item>
+          <p class="field-error" *ngIf="fieldErrors.hourlyRate">{{ fieldErrors.hourlyRate }}</p>
+        </div>
+
+        <div>
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Años de experiencia</ion-label>
+            <ion-input
+              type="number"
+              name="yearsExperience"
+              [(ngModel)]="yearsExperience"
+              placeholder="0"
+              inputmode="numeric"
+              min="0"
+              max="60"
+            ></ion-input>
+          </ion-item>
+        </div>
+      </div>
+
+      <ion-text color="danger" *ngIf="errorMessage" class="error-text" role="alert">
+        {{ errorMessage }}
+      </ion-text>
+
+      <ion-button type="submit" expand="block" class="btn-submit" [disabled]="saving">
+        <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+        <span *ngIf="!saving">Guardar y continuar</span>
+      </ion-button>
+    </form>
+
+  </div>
+</ion-content>

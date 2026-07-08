@@ -1,0 +1,78 @@
+.steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.steps__item {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  position: relative;
+
+  /* Conector entre pasos */
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: calc(50% + 18px);
+    right: calc(-50% + 18px);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--c-border);
+  }
+
+  &.is-done:not(:last-child)::after {
+    background: var(--c-text-1);
+  }
+}
+
+.steps__dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c-border);
+  background: var(--c-surface);
+  color: var(--c-text-3);
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 1;
+}
+
+.steps__label {
+  color: var(--c-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.steps__item.is-current {
+  .steps__dot {
+    border-color: var(--c-text-1);
+    background: var(--c-text-1);
+    color: var(--c-bg);
+  }
+
+  .steps__label {
+    color: var(--c-text-1);
+  }
+}
+
+.steps__item.is-done {
+  .steps__dot {
+    border-color: var(--c-text-1);
+    background: var(--c-surface);
+    color: var(--c-text-1);
+  }
+
+  .steps__label {
+    color: var(--c-text-2);
+  }
+}

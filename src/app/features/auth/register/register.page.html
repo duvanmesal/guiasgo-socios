@@ -1,0 +1,166 @@
+<ion-content class="register-page" [fullscreen]="true">
+  <div class="register-layout">
+
+    <header class="register-header">
+      <a class="back-link" routerLink="/welcome" aria-label="Volver">
+        <ion-icon name="arrow-back"></ion-icon>
+      </a>
+      <p class="eyebrow">Registro de socio</p>
+      <h1>Crea tu cuenta de guía</h1>
+      <p class="subtitle">Es el primer paso; luego armamos tu perfil profesional.</p>
+    </header>
+
+    <app-onboarding-steps [current]="1" />
+
+    <form (ngSubmit)="submit()" class="auth-form" novalidate>
+      <div class="field-row">
+        <div>
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Primer nombre</ion-label>
+            <ion-input
+              type="text"
+              name="firstName"
+              [(ngModel)]="firstName"
+              placeholder="Carlos"
+              autocomplete="given-name"
+              required
+            ></ion-input>
+          </ion-item>
+          <p class="field-error" *ngIf="fieldErrors.firstName">{{ fieldErrors.firstName }}</p>
+        </div>
+
+        <div>
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Segundo nombre (opcional)</ion-label>
+            <ion-input
+              type="text"
+              name="middleName"
+              [(ngModel)]="middleName"
+              placeholder="Andrés"
+              autocomplete="additional-name"
+            ></ion-input>
+          </ion-item>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Primer apellido</ion-label>
+            <ion-input
+              type="text"
+              name="firstLastName"
+              [(ngModel)]="firstLastName"
+              placeholder="Mendoza"
+              autocomplete="family-name"
+              required
+            ></ion-input>
+          </ion-item>
+          <p class="field-error" *ngIf="fieldErrors.firstLastName">{{ fieldErrors.firstLastName }}</p>
+        </div>
+
+        <div>
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Segundo apellido</ion-label>
+            <ion-input
+              type="text"
+              name="secondLastName"
+              [(ngModel)]="secondLastName"
+              placeholder="Rojas"
+              required
+            ></ion-input>
+          </ion-item>
+          <p class="field-error" *ngIf="fieldErrors.secondLastName">{{ fieldErrors.secondLastName }}</p>
+        </div>
+      </div>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Correo electrónico</ion-label>
+          <ion-input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="tu@email.com"
+            autocomplete="email"
+            required
+          ></ion-input>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.email">{{ fieldErrors.email }}</p>
+      </div>
+
+      <div>
+        <div class="field-row field-row--phone">
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Prefijo</ion-label>
+            <ion-input
+              type="tel"
+              name="phoneCountryCode"
+              [(ngModel)]="phoneCountryCode"
+              placeholder="+57"
+              inputmode="tel"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item class="field-item" lines="none">
+            <ion-label position="stacked">Teléfono (opcional)</ion-label>
+            <ion-input
+              type="tel"
+              name="phoneNumber"
+              [(ngModel)]="phoneNumber"
+              placeholder="300 000 0000"
+              autocomplete="tel-national"
+              inputmode="tel"
+            ></ion-input>
+          </ion-item>
+        </div>
+        <p class="field-error" *ngIf="fieldErrors.phone">{{ fieldErrors.phone }}</p>
+      </div>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Contraseña</ion-label>
+          <ion-input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Mínimo 8 caracteres"
+            autocomplete="new-password"
+            required
+          ></ion-input>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.password">{{ fieldErrors.password }}</p>
+      </div>
+
+      <div>
+        <ion-item class="field-item" lines="none">
+          <ion-label position="stacked">Confirmar contraseña</ion-label>
+          <ion-input
+            type="password"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            placeholder="Repite tu contraseña"
+            autocomplete="new-password"
+            required
+          ></ion-input>
+        </ion-item>
+        <p class="field-error" *ngIf="fieldErrors.confirmPassword">{{ fieldErrors.confirmPassword }}</p>
+      </div>
+
+      <ion-text color="danger" *ngIf="errorMessage" class="error-text" role="alert">
+        {{ errorMessage }}
+      </ion-text>
+
+      <ion-button type="submit" expand="block" class="btn-submit" [disabled]="loading">
+        <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+        <span *ngIf="!loading">Continuar</span>
+      </ion-button>
+
+      <p class="auth-alt-text">
+        ¿Ya tienes cuenta?
+        <a routerLink="/auth/login">Iniciar sesión</a>
+      </p>
+    </form>
+
+  </div>
+</ion-content>

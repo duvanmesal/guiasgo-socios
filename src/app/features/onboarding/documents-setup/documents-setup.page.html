@@ -1,0 +1,28 @@
+<ion-content class="documents-setup-page" [fullscreen]="true">
+  <div class="setup-layout">
+
+    <header class="setup-header">
+      <p class="eyebrow">Registro de socio</p>
+      <h1>Documentos de verificación</h1>
+      <p class="subtitle">
+        Sube los cuatro obligatorios para que tu perfil pase a revisión.
+        Puedes completarlos después desde la pestaña Documentos.
+      </p>
+    </header>
+
+    <app-onboarding-steps [current]="3" />
+
+    <app-certification-manager (documentsChange)="onDocumentsChange($event)" />
+
+    <div class="setup-footer">
+      <ion-button expand="block" class="btn-continue" (click)="continue()">
+        {{ requiredComplete ? 'Continuar' : 'Continuar sin completar' }}
+      </ion-button>
+      <p class="footer-hint" *ngIf="!requiredComplete">
+        Aún te faltan documentos obligatorios; sin ellos tu perfil no pasará a
+        revisión ni podrá ser aprobado.
+      </p>
+    </div>
+
+  </div>
+</ion-content>

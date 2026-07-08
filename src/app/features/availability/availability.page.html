@@ -1,0 +1,70 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Disponibilidad</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="content-section availability-layout">
+
+    <div class="page-intro">
+      <p class="eyebrow">Solicitudes inmediatas</p>
+      <h1>¿Listo para guiar?</h1>
+      <p>
+        Cuando estás disponible, los turistas cercanos pueden enviarte
+        solicitudes en tiempo real.
+      </p>
+    </div>
+
+    <div class="availability-loading" *ngIf="loading && !store.profile()">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <ng-container *ngIf="store.profile() as profile">
+
+      <!-- Switch principal -->
+      <section class="toggle-card" [class.is-on]="availableNow">
+        <div class="toggle-card__row">
+          <div class="toggle-card__text">
+            <strong>Disponible ahora</strong>
+            <span>{{ availableNow ? 'Visible para turistas cercanos' : 'No recibes solicitudes' }}</span>
+          </div>
+          <ion-toggle
+            [(ngModel)]="availableNow"
+            (ionChange)="onToggle()"
+            [disabled]="saving || !store.isApproved()"
+            aria-label="Disponible ahora"
+          ></ion-toggle>
+        </div>
+        <div class="toggle-card__saving" *ngIf="saving">
+          <ion-spinner name="crescent"></ion-spinner>
+          <span>Guardando…</span>
+        </div>
+      </section>
+
+      <p class="feedback feedback--success" *ngIf="successMessage" role="status">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        {{ successMessage }}
+      </p>
+      <p class="feedback feedback--error" *ngIf="errorMessage" role="alert">
+        <ion-icon name="alert-circle"></ion-icon>
+        {{ errorMessage }}
+      </p>
+
+      <!-- Aviso cuando aún no está aprobado -->
+      <section class="info-card" *ngIf="!store.isApproved()">
+        <h2>Tu perfil está en revisión</h2>
+        <p>
+          Solo los guías con perfil aprobado pueden ponerse disponibles. Ya
+          revisamos tus documentos; te avisaremos apenas quede listo.
+        </p>
+      </section>
+
+    </ng-container>
+
+  </div>
+</ion-content>
+
+<ion-footer>
+  <app-tab-bar />
+</ion-footer>

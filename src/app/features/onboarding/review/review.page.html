@@ -1,0 +1,88 @@
+<ion-content class="review-page" [fullscreen]="true">
+  <div class="setup-layout">
+
+    <header class="setup-header">
+      <p class="eyebrow">Registro de socio</p>
+      <h1>Todo listo para revisión</h1>
+      <p class="subtitle">
+        Así queda tu solicitud. Te avisaremos cuando el equipo apruebe tu
+        perfil; mientras tanto puedes completar tu información.
+      </p>
+    </header>
+
+    <app-onboarding-steps [current]="4" />
+
+    <div class="review-loading" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <p class="error-text" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+    <ng-container *ngIf="profile && !loading">
+      <!-- Estado de verificación -->
+      <section class="review-card review-card--status">
+        <div class="status-icon" [class.is-approved]="profile.verificationStatus === 'approved'">
+          <ion-icon
+            [name]="profile.verificationStatus === 'approved' ? 'checkmark-circle' : 'hourglass-outline'"
+          ></ion-icon>
+        </div>
+        <div>
+          <h2>{{ verificationLabels[profile.verificationStatus] || profile.verificationStatus }}</h2>
+          <p *ngIf="profile.verificationStatus !== 'approved'">
+            Tu perfil está en cola de revisión. Podrás activar tu
+            disponibilidad cuando sea aprobado.
+          </p>
+          <p *ngIf="profile.verificationStatus === 'approved'">
+            Tu perfil está aprobado: ya puedes ponerte disponible y recibir
+            solicitudes.
+          </p>
+        </div>
+      </section>
+
+      <!-- Resumen del perfil -->
+      <section class="review-card">
+        <h3 class="review-card__title">Perfil profesional</h3>
+        <dl class="review-facts">
+          <div>
+            <dt>Ciudad</dt>
+            <dd>{{ profile.city }}</dd>
+          </div>
+          <div>
+            <dt>Tarifa por hora</dt>
+            <dd>{{ profile.hourlyRate | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+          </div>
+          <div>
+            <dt>Idiomas</dt>
+            <dd>{{ profile.languages.join(', ') }}</dd>
+          </div>
+          <div>
+            <dt>Especialidades</dt>
+            <dd>{{ profile.specialties.join(', ') }}</dd>
+          </div>
+        </dl>
+        <p class="review-bio">{{ profile.bio }}</p>
+      </section>
+
+      <!-- Documentos -->
+      <section class="review-card">
+        <h3 class="review-card__title">Documentos enviados</h3>
+        <p class="review-empty" *ngIf="documents.length === 0">
+          No enviaste documentos. Recuerda que sin ellos tu perfil no podrá
+          ser aprobado.
+        </p>
+        <ul class="review-docs" *ngIf="documents.length > 0">
+          <li *ngFor="let doc of documents">
+            <span>{{ doc.type }}</span>
+            <small>{{ certificationLabels[doc.status] }}</small>
+          </li>
+        </ul>
+      </section>
+
+      <ion-button expand="block" class="btn-finish" (click)="finish()">
+        Ir a mi inicio
+        <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+      </ion-button>
+    </ng-container>
+
+  </div>
+</ion-content>

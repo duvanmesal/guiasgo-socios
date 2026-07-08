@@ -1,0 +1,90 @@
+import { NgIf } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import {
+  IonContent,
+  IonFooter,
+  IonHeader,
+  IonIcon,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular/standalone';
+
+import { VERIFICATION_STATUS_LABELS } from '../../core/constants/catalog.constants';
+import { GuideProfileStore } from '../../core/facades/guide-profile.store';
+import { GuideCertification } from '../../core/models/domain.models';
+import { GuideCertificationsApiService } from '../../core/services/guide-certifications-api.service';
+import { SessionService } from '../../core/services/session.service';
+import { AppTabBarComponent } from '../../shared/components/app-tab-bar/app-tab-bar.component';
+
+@Component({
+  selector: 'app-home',
+  templateUrl: './home.page.html',
+  styleUrls: ['./home.page.scss'],
+  imports: [
+    AppTabBarComponent,
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonIcon,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
+    NgIf,
+    RouterLink,
+  ],
+})
+export class HomePage {
+  readonly verificationLabels = VERIFICATION_STATUS_LABELS;
+  readonly store = inject(GuideProfileStore);
+
+  documents: GuideCertification[] = [];
+  loading = false;
+  errorMessage = '';
+
+  private readonly certificationsApi = inject(GuideCertificationsApiService);
+  private readonly session = inject(SessionService);
+  private readonly router = inject(Router);
+
+  get firstName(): string {
+    const fullName = this.session.currentUser()?.fullName ?? '';
+    return fullName.split(' ')[0] || 'guia';
+  }
+
+  get pendingDocuments(): number {
+    return this.documents.filter((doc) => doc.status === 'pending').length;
+  }
+
+  ionViewWillEnter(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.store.load().subscribe({
+      next: () => {
+        this.loading = false;
+      },
+      error: (error: unknown) => {
+        this.loading = false;
+
+        if (error instanceof HttpErrorResponse && error.status === 404) {
+          // Cuenta de guia sin perfil profesional: retoma el flujo inicial.
+          void this.router.navigate(['/onboarding/profile'], { replaceUrl: true });
+          return;
+        }
+
+        this.errorMessage = 'No pudimos cargar tu informacion. Revisa tu conexion.';
+      },
+    });
+
+    this.certificationsApi.listMyCertifications().subscribe({
+      next: (documents) => (this.documents = documents),
+      error: () => undefined,
+    });
+  }
+}

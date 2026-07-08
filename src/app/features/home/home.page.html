@@ -1,0 +1,98 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Inicio</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="content-section home-layout">
+
+    <div class="page-intro">
+      <p class="eyebrow">Panel del socio</p>
+      <h1>Hola, {{ firstName }}</h1>
+      <p>Este es el estado de tu perfil de guía.</p>
+    </div>
+
+    <div class="home-loading" *ngIf="loading && !store.profile()">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <p class="error-text" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+    <ng-container *ngIf="store.profile() as profile">
+
+      <!-- Verificación -->
+      <a class="status-card" routerLink="/documents">
+        <div
+          class="status-card__icon"
+          [class.is-approved]="profile.verificationStatus === 'approved'"
+          [class.is-rejected]="profile.verificationStatus === 'rejected'"
+        >
+          <ion-icon
+            [name]="
+              profile.verificationStatus === 'approved'
+                ? 'shield-checkmark-outline'
+                : profile.verificationStatus === 'rejected'
+                  ? 'close-circle-outline'
+                  : 'hourglass-outline'
+            "
+          ></ion-icon>
+        </div>
+        <div class="status-card__body">
+          <strong>Verificación: {{ verificationLabels[profile.verificationStatus] || profile.verificationStatus }}</strong>
+          <span *ngIf="profile.verificationStatus === 'approved'">
+            Tu perfil genera confianza: estás verificado.
+          </span>
+          <span *ngIf="profile.verificationStatus === 'pending' || profile.verificationStatus === 'in_review'">
+            {{ pendingDocuments > 0
+              ? 'Tus documentos están en revisión.'
+              : 'Envía tus documentos para acelerar la aprobación.' }}
+          </span>
+          <span *ngIf="profile.verificationStatus === 'rejected'">
+            Revisa tus documentos y vuelve a enviarlos.
+          </span>
+        </div>
+        <ion-icon class="status-card__chevron" name="chevron-forward"></ion-icon>
+      </a>
+
+      <!-- Disponibilidad -->
+      <a class="status-card" routerLink="/availability">
+        <div class="status-card__icon" [class.is-approved]="profile.isAvailable">
+          <ion-icon name="flash-outline"></ion-icon>
+        </div>
+        <div class="status-card__body">
+          <strong>{{ profile.isAvailable ? 'Disponible ahora' : 'No disponible' }}</strong>
+          <span *ngIf="profile.isAvailable">Estás recibiendo solicitudes de turistas.</span>
+          <span *ngIf="!profile.isAvailable && profile.verificationStatus === 'approved'">
+            Activa tu disponibilidad para recibir solicitudes.
+          </span>
+          <span *ngIf="!profile.isAvailable && profile.verificationStatus !== 'approved'">
+            Podrás activarte cuando tu perfil sea aprobado.
+          </span>
+        </div>
+        <ion-icon class="status-card__chevron" name="chevron-forward"></ion-icon>
+      </a>
+
+      <!-- Perfil resumido -->
+      <section class="profile-summary">
+        <div class="profile-summary__head">
+          <h2>Tu perfil público</h2>
+          <a routerLink="/profile">Editar</a>
+        </div>
+        <p class="profile-summary__line">
+          {{ profile.city }} · {{ profile.languages.join(', ') }}
+        </p>
+        <div class="chips">
+          <span *ngIf="profile.yearsExperience">{{ profile.yearsExperience }} años de experiencia</span>
+          <span>{{ profile.specialties.join(' · ') || 'Sin especialidades' }}</span>
+        </div>
+      </section>
+
+    </ng-container>
+
+  </div>
+</ion-content>
+
+<ion-footer>
+  <app-tab-bar />
+</ion-footer>

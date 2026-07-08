@@ -1,0 +1,90 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Solicitudes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="content-section requests-layout">
+
+    <div class="page-intro">
+      <p class="eyebrow">En tiempo real</p>
+      <h1>Solicitudes de turistas</h1>
+      <p>Acepta rápido: cada oferta expira en segundos.</p>
+    </div>
+
+    <div class="requests-loading" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <ion-text color="danger" *ngIf="errorMessage" class="error-text" role="alert">
+      {{ errorMessage }}
+    </ion-text>
+
+    <p class="info-message" *ngIf="infoMessage" role="status">{{ infoMessage }}</p>
+
+    <div class="empty-state" *ngIf="!loading && requests.length === 0 && !errorMessage">
+      <strong>No hay solicitudes por ahora</strong>
+      <span *ngIf="store.profile()?.isAvailable">
+        Estás disponible: te avisaremos apenas llegue una solicitud cerca de ti.
+      </span>
+      <span *ngIf="!store.profile()?.isAvailable">
+        Activa tu disponibilidad para empezar a recibir solicitudes.
+      </span>
+      <ion-button
+        *ngIf="!store.profile()?.isAvailable"
+        fill="outline"
+        size="small"
+        routerLink="/availability"
+        class="empty-cta"
+      >
+        Ir a disponibilidad
+      </ion-button>
+    </div>
+
+    <div class="card-stack">
+      <article class="request-card" *ngFor="let request of requests">
+        <header class="request-card__head">
+          <strong>{{ request.city }}</strong>
+          <span class="request-card__timer" [class.is-critical]="isExpiringSoon(request)">
+            <ion-icon name="time-outline"></ion-icon>
+            {{ remainingSeconds(request) }}s
+          </span>
+        </header>
+
+        <p class="request-card__meeting">{{ request.routeTitle || request.meetingPoint }}</p>
+
+        <div class="request-card__meta">
+          <span *ngIf="request.estimatedDurationHours">{{ request.estimatedDurationHours }} h</span>
+          <span>{{ request.estimatedPrice | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</span>
+        </div>
+
+        <p class="request-card__notes" *ngIf="request.notes">{{ request.notes }}</p>
+
+        <footer class="request-card__actions">
+          <ion-button
+            fill="outline"
+            class="btn-reject"
+            (click)="reject(request)"
+            [disabled]="actionLoadingId === request.id"
+          >
+            Rechazar
+          </ion-button>
+          <ion-button
+            class="btn-accept"
+            (click)="accept(request)"
+            [disabled]="actionLoadingId === request.id"
+          >
+            <ion-spinner *ngIf="actionLoadingId === request.id" name="crescent"></ion-spinner>
+            <span *ngIf="actionLoadingId !== request.id">Aceptar</span>
+          </ion-button>
+        </footer>
+      </article>
+    </div>
+
+  </div>
+</ion-content>
+
+<ion-footer>
+  <app-tab-bar />
+</ion-footer>

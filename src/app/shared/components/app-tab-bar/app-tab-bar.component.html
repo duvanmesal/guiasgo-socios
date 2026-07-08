@@ -1,0 +1,12 @@
+<ion-tab-bar class="app-tabs">
+  <ion-tab-button
+    *ngFor="let tab of tabs"
+    [routerLink]="tab.path"
+    routerLinkActive="is-active"
+    [routerLinkActiveOptions]="{ exact: false }"
+  >
+    <span class="app-tabs__indicator" aria-hidden="true"></span>
+    <ion-icon [name]="tab.icon"></ion-icon>
+    <span class="app-tabs__label">{{ tab.label }}</span>
+  </ion-tab-button>
+</ion-tab-bar>

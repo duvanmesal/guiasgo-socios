@@ -1,0 +1,44 @@
+<ion-content class="welcome-page" [fullscreen]="true">
+  <div class="welcome-layout">
+
+    <div class="welcome-hero">
+      <div class="welcome-brand">
+        <div class="brand-icon">
+          <ion-icon name="compass"></ion-icon>
+        </div>
+        <span class="brand-name">GuiasGo<strong>Socios</strong></span>
+      </div>
+
+      <h1>Convierte tu ciudad en tu trabajo.</h1>
+      <p>
+        Registrate como guia, completa tu verificacion y empieza a recibir
+        solicitudes de turistas en tiempo real.
+      </p>
+
+      <ul class="welcome-points">
+        <li>
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+          <span>Perfil verificado que genera confianza</span>
+        </li>
+        <li>
+          <ion-icon name="flash-outline"></ion-icon>
+          <span>Activa tu disponibilidad cuando quieras</span>
+        </li>
+        <li>
+          <ion-icon name="wallet-outline"></ion-icon>
+          <span>Tu define tu tarifa por hora</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="welcome-actions">
+      <ion-button expand="block" class="btn-primary" (click)="goRegister()">
+        Quiero ser guia
+      </ion-button>
+      <ion-button expand="block" fill="clear" class="btn-secondary" (click)="goLogin()">
+        Ya tengo cuenta
+      </ion-button>
+    </div>
+
+  </div>
+</ion-content>
