@@ -1,0 +1,221 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Revisión de socio</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="content-section detail-layout">
+
+    <div class="admin-loading" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <ion-text color="danger" *ngIf="errorMessage && !loading" class="error-text" role="alert">
+      {{ errorMessage }}
+    </ion-text>
+
+    <ng-container *ngIf="guide && !loading">
+
+      <!-- Perfil -->
+      <section class="detail-card">
+        <div class="detail-card__head">
+          <div>
+            <h2>{{ guide.fullName || 'Guía sin nombre' }}</h2>
+            <small>{{ guide.city }} · {{ guide.yearsExperience }} años · {{ guide.hourlyRate | number }} COP/h</small>
+          </div>
+          <span [class]="'status-pill ' + statusClass(guide.verificationStatus)">
+            {{ verificationLabels[guide.verificationStatus || 'pending'] }}
+          </span>
+        </div>
+        <p class="detail-card__bio">{{ guide.bio }}</p>
+        <div class="detail-chips">
+          <span *ngFor="let lang of guide.languages">{{ lang }}</span>
+          <span *ngFor="let spec of guide.specialties">{{ spec }}</span>
+        </div>
+      </section>
+
+      <!-- Documentos obligatorios -->
+      <h3 class="section-title">Documentos obligatorios</h3>
+      <p class="empty-hint" *ngIf="requiredDocuments().length === 0">
+        El socio aún no envía documentos obligatorios.
+      </p>
+
+      <article class="doc-card" *ngFor="let doc of requiredDocuments()">
+        <div class="doc-card__head">
+          <div class="doc-card__text">
+            <strong>{{ doc.type }}</strong>
+            <small>
+              <ng-container *ngIf="doc.documentNumber">Nº {{ doc.documentNumber }} · </ng-container>
+              <ng-container *ngIf="doc.expiresAt">Vence {{ doc.expiresAt | date: 'dd MMM yyyy' }} · </ng-container>
+              Enviado {{ doc.createdAt | date: 'dd MMM yyyy' }}
+            </small>
+          </div>
+          <span [class]="'status-pill ' + statusClass(doc.status)">{{ statusLabels[doc.status] }}</span>
+        </div>
+
+        <p class="doc-card__rejection" *ngIf="doc.status === 'rejected' && doc.rejectionReason">
+          Motivo: {{ doc.rejectionReason }}
+        </p>
+
+        <div class="doc-card__actions">
+          <button type="button" class="doc-action" *ngIf="canView(doc)" (click)="viewDocument(doc)" [disabled]="viewingId === doc.id">
+            <ion-spinner *ngIf="viewingId === doc.id" name="crescent"></ion-spinner>
+            <ng-container *ngIf="viewingId !== doc.id">
+              <ion-icon name="eye-outline"></ion-icon>
+              Ver documento
+            </ng-container>
+          </button>
+          <button
+            type="button"
+            class="doc-action doc-action--danger"
+            *ngIf="doc.status === 'pending' && rejectingId !== doc.id"
+            (click)="openReject(doc)"
+            [disabled]="actionId === doc.id"
+          >
+            Rechazar
+          </button>
+          <button
+            type="button"
+            class="doc-action doc-action--primary"
+            *ngIf="doc.status === 'pending'"
+            (click)="approveDocument(doc)"
+            [disabled]="actionId === doc.id"
+          >
+            <ion-spinner *ngIf="actionId === doc.id" name="crescent"></ion-spinner>
+            <span *ngIf="actionId !== doc.id">Aprobar</span>
+          </button>
+        </div>
+
+        <div class="reject-form" *ngIf="rejectingId === doc.id">
+          <ion-textarea
+            class="reject-form__input"
+            [(ngModel)]="rejectionReason"
+            name="rejectionReason"
+            placeholder="Motivo del rechazo (lo verá el socio)"
+            [autoGrow]="true"
+            rows="2"
+          ></ion-textarea>
+          <div class="reject-form__actions">
+            <ion-button fill="clear" size="small" (click)="cancelReject()" [disabled]="actionId === doc.id">Cancelar</ion-button>
+            <ion-button color="danger" size="small" (click)="confirmReject(doc)" [disabled]="actionId === doc.id">
+              Confirmar rechazo
+            </ion-button>
+          </div>
+        </div>
+
+        <p class="field-error" *ngIf="actionError && (rejectingId === doc.id || actionId === doc.id)">{{ actionError }}</p>
+      </article>
+
+      <!-- Documentos opcionales -->
+      <h3 class="section-title">Documentos opcionales</h3>
+      <p class="empty-hint" *ngIf="optionalDocuments().length === 0">Sin documentos opcionales.</p>
+
+      <article class="doc-card" *ngFor="let doc of optionalDocuments()">
+        <div class="doc-card__head">
+          <div class="doc-card__text">
+            <strong>{{ doc.type }}</strong>
+            <small>
+              <ng-container *ngIf="doc.documentNumber">Nº {{ doc.documentNumber }} · </ng-container>
+              <ng-container *ngIf="doc.expiresAt">Vence {{ doc.expiresAt | date: 'dd MMM yyyy' }} · </ng-container>
+              Enviado {{ doc.createdAt | date: 'dd MMM yyyy' }}
+            </small>
+          </div>
+          <span [class]="'status-pill ' + statusClass(doc.status)">{{ statusLabels[doc.status] }}</span>
+        </div>
+
+        <p class="doc-card__rejection" *ngIf="doc.status === 'rejected' && doc.rejectionReason">
+          Motivo: {{ doc.rejectionReason }}
+        </p>
+
+        <div class="doc-card__actions">
+          <button type="button" class="doc-action" *ngIf="canView(doc)" (click)="viewDocument(doc)" [disabled]="viewingId === doc.id">
+            <ion-spinner *ngIf="viewingId === doc.id" name="crescent"></ion-spinner>
+            <ng-container *ngIf="viewingId !== doc.id">
+              <ion-icon name="eye-outline"></ion-icon>
+              Ver documento
+            </ng-container>
+          </button>
+          <button
+            type="button"
+            class="doc-action doc-action--danger"
+            *ngIf="doc.status === 'pending' && rejectingId !== doc.id"
+            (click)="openReject(doc)"
+            [disabled]="actionId === doc.id"
+          >
+            Rechazar
+          </button>
+          <button
+            type="button"
+            class="doc-action doc-action--primary"
+            *ngIf="doc.status === 'pending'"
+            (click)="approveDocument(doc)"
+            [disabled]="actionId === doc.id"
+          >
+            <ion-spinner *ngIf="actionId === doc.id" name="crescent"></ion-spinner>
+            <span *ngIf="actionId !== doc.id">Aprobar</span>
+          </button>
+        </div>
+
+        <div class="reject-form" *ngIf="rejectingId === doc.id">
+          <ion-textarea
+            class="reject-form__input"
+            [(ngModel)]="rejectionReason"
+            name="rejectionReason"
+            placeholder="Motivo del rechazo (lo verá el socio)"
+            [autoGrow]="true"
+            rows="2"
+          ></ion-textarea>
+          <div class="reject-form__actions">
+            <ion-button fill="clear" size="small" (click)="cancelReject()" [disabled]="actionId === doc.id">Cancelar</ion-button>
+            <ion-button color="danger" size="small" (click)="confirmReject(doc)" [disabled]="actionId === doc.id">
+              Confirmar rechazo
+            </ion-button>
+          </div>
+        </div>
+
+        <p class="field-error" *ngIf="actionError && (rejectingId === doc.id || actionId === doc.id)">{{ actionError }}</p>
+      </article>
+
+      <!-- Decisión sobre el perfil -->
+      <section class="detail-card decision-card">
+        <h3>Decisión del perfil</h3>
+        <p class="empty-hint" *ngIf="!canApproveProfile()">
+          Faltan por aprobar: {{ missingRequired().join(', ') }}.
+        </p>
+        <p class="empty-hint" *ngIf="canApproveProfile() && guide.verificationStatus !== 'approved'">
+          Todos los obligatorios están aprobados; puedes aprobar el perfil.
+        </p>
+
+        <ion-text color="danger" *ngIf="profileError" class="error-text" role="alert">
+          {{ profileError }}
+        </ion-text>
+
+        <div class="decision-actions">
+          <ion-button
+            fill="outline"
+            color="danger"
+            (click)="updateProfile('rejected')"
+            [disabled]="profileAction !== '' || guide.verificationStatus === 'rejected'"
+          >
+            <ion-spinner *ngIf="profileAction === 'rejected'" name="crescent"></ion-spinner>
+            <span *ngIf="profileAction !== 'rejected'">Rechazar perfil</span>
+          </ion-button>
+          <ion-button
+            class="btn-approve"
+            (click)="updateProfile('approved')"
+            [disabled]="profileAction !== '' || !canApproveProfile() || guide.verificationStatus === 'approved'"
+          >
+            <ion-spinner *ngIf="profileAction === 'approved'" name="crescent"></ion-spinner>
+            <span *ngIf="profileAction !== 'approved'">Aprobar perfil</span>
+          </ion-button>
+        </div>
+      </section>
+
+    </ng-container>
+
+  </div>
+</ion-content>

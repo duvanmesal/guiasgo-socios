@@ -1,0 +1,41 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Documentos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="content-section documents-layout">
+
+    <div class="page-intro">
+      <p class="eyebrow">Verificación</p>
+      <h1>Tus documentos</h1>
+      <p>
+        Aquí ves el estado de cada documento: pendiente, aprobado o
+        rechazado. Puedes agregar nuevos en cualquier momento.
+      </p>
+    </div>
+
+    <div class="verification-banner" *ngIf="store.profile() as profile">
+      <span
+        [class]="
+          'status-pill ' +
+          (profile.verificationStatus === 'approved'
+            ? 'is-approved'
+            : profile.verificationStatus === 'rejected'
+              ? 'is-rejected'
+              : 'is-pending')
+        "
+      >
+        Perfil: {{ profile.verificationStatus === 'approved' ? 'Aprobado' : profile.verificationStatus === 'rejected' ? 'Rechazado' : 'En revisión' }}
+      </span>
+    </div>
+
+    <app-certification-manager />
+
+  </div>
+</ion-content>
+
+<ion-footer>
+  <app-tab-bar />
+</ion-footer>

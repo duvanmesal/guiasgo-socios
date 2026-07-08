@@ -1,0 +1,225 @@
+.doc-manager {
+  display: grid;
+  gap: 10px;
+}
+
+.doc-loading {
+  display: grid;
+  place-items: center;
+  padding: 24px 0;
+  color: var(--c-text-3);
+}
+
+.error-text {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ─── Progreso ─── */
+
+.doc-progress {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  color: var(--c-text-2);
+  font-size: 13px;
+
+  strong {
+    color: var(--c-text-1);
+    font-weight: 800;
+  }
+}
+
+/* ─── Secciones ─── */
+
+.doc-section-title {
+  margin: 10px 0 0;
+  color: var(--c-text-1);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.doc-section-hint {
+  margin: 2px 0 0;
+  color: var(--c-text-3);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ─── Fila de documento ─── */
+
+.doc-row {
+  padding: 14px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.doc-row__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.doc-row__text {
+  min-width: 0;
+
+  strong {
+    display: block;
+    color: var(--c-text-1);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.1px;
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+    color: var(--c-text-3);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+.doc-row__rejection {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.06);
+  color: var(--ion-color-danger);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.doc-row__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.doc-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font-size: 13px;
+  font-weight: 700;
+
+  ion-icon { font-size: 16px; }
+  ion-spinner { width: 16px; height: 16px; }
+  &:active { background: var(--c-surface-2); }
+
+  &--primary {
+    border-color: var(--c-text-1);
+    background: var(--c-text-1);
+    color: var(--c-bg);
+
+    &:active { background: #27272A; }
+  }
+}
+
+/* Pill "Falta" (documento aun no enviado) */
+:host ::ng-deep .status-pill.is-missing {
+  background: var(--c-surface-2);
+  color: var(--c-text-3);
+  border: 1px dashed var(--c-border);
+}
+
+/* ─── Formulario de subida ─── */
+
+.doc-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--c-border);
+}
+
+.doc-file-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--c-border);
+  background: var(--c-surface-2);
+  color: var(--c-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--c-text-1);
+  }
+
+  &:active { border-color: var(--c-text-1); }
+}
+
+.field-item {
+  --background: var(--c-surface);
+  --border-radius: 12px;
+  --padding-start: 14px;
+  --inner-padding-end: 14px;
+  --color: var(--c-text-1);
+  --highlight-color-focused: var(--c-text-1);
+  border-radius: 12px;
+  border: 1.5px solid var(--c-border);
+
+  &.item-has-focus {
+    border-color: var(--c-text-1);
+  }
+
+  ion-label {
+    color: var(--c-text-2) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    margin-bottom: 4px;
+  }
+
+  ion-input {
+    --placeholder-color: var(--c-text-3);
+    font-size: 15px;
+    width: 100%;
+  }
+}
+
+.doc-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  .btn-submit {
+    --background: var(--c-text-1);
+    --color: var(--c-bg);
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .btn-cancel {
+    height: 44px;
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,224 @@
+<div class="doc-manager">
+
+  <input
+    type="file"
+    #fileInput
+    hidden
+    [accept]="activeDef?.accept || ''"
+    (change)="onFileChosen($event)"
+  />
+
+  <div class="doc-loading" *ngIf="loading">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <ion-text color="danger" *ngIf="loadError && !loading" class="error-text" role="alert">
+    {{ loadError }}
+  </ion-text>
+
+  <ng-container *ngIf="!loading && !loadError">
+
+    <!-- Progreso de obligatorios -->
+    <div class="doc-progress">
+      <strong>{{ approvedRequiredCount() }} de {{ requiredDefs.length }}</strong>
+      obligatorios aprobados
+      <span *ngIf="sentRequiredCount() > approvedRequiredCount()">
+        · {{ sentRequiredCount() - approvedRequiredCount() }} en revisión
+      </span>
+    </div>
+
+    <!-- Obligatorios -->
+    <h3 class="doc-section-title">Obligatorios</h3>
+    <p class="doc-section-hint">
+      Necesitas estos cuatro documentos aprobados para activar tu disponibilidad.
+    </p>
+
+    <article class="doc-row" *ngFor="let def of requiredDefs">
+      <div class="doc-row__head">
+        <div class="doc-row__text">
+          <strong>{{ def.label }}</strong>
+          <small>{{ def.hint }}</small>
+        </div>
+        <span [class]="'status-pill ' + statusClass(docFor(def.type)?.status)">
+          {{ statusLabel(docFor(def.type)) }}
+        </span>
+      </div>
+
+      <p class="doc-row__rejection" *ngIf="docFor(def.type)?.status === 'rejected' && docFor(def.type)?.rejectionReason">
+        Motivo del rechazo: {{ docFor(def.type)?.rejectionReason }}
+      </p>
+
+      <!-- Acciones -->
+      <div class="doc-row__actions" *ngIf="def.type !== 'terms_acceptance'">
+        <button
+          type="button"
+          class="doc-action"
+          *ngIf="canView(docFor(def.type))"
+          (click)="viewDocument(docFor(def.type)!)"
+          [disabled]="viewingId === docFor(def.type)?.id"
+        >
+          <ion-spinner *ngIf="viewingId === docFor(def.type)?.id" name="crescent"></ion-spinner>
+          <ng-container *ngIf="viewingId !== docFor(def.type)?.id">
+            <ion-icon name="eye-outline"></ion-icon>
+            Ver
+          </ng-container>
+        </button>
+        <button
+          type="button"
+          class="doc-action doc-action--primary"
+          *ngIf="activeDef?.type !== def.type && docFor(def.type)?.status !== 'approved'"
+          (click)="openForm(def)"
+        >
+          <ion-icon name="cloud-upload-outline"></ion-icon>
+          {{ actionLabel(def) }}
+        </button>
+      </div>
+
+      <div class="doc-row__actions" *ngIf="def.type === 'terms_acceptance' && docFor(def.type)?.status !== 'approved'">
+        <button type="button" class="doc-action doc-action--primary" (click)="acceptTerms()" [disabled]="acceptingTerms">
+          <ion-spinner *ngIf="acceptingTerms" name="crescent"></ion-spinner>
+          <ng-container *ngIf="!acceptingTerms">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            Aceptar términos
+          </ng-container>
+        </button>
+      </div>
+      <p class="field-error" *ngIf="def.type === 'terms_acceptance' && termsError">{{ termsError }}</p>
+
+      <!-- Formulario de subida -->
+      <form
+        class="doc-form"
+        *ngIf="activeDef?.type === def.type"
+        (ngSubmit)="submitUpload()"
+        novalidate
+      >
+        <button type="button" class="doc-file-picker" (click)="pickFile()">
+          <ion-icon name="cloud-upload-outline"></ion-icon>
+          <span *ngIf="!selectedFile">Elegir archivo (PDF, JPG o PNG · máx. 5 MB)</span>
+          <span *ngIf="selectedFile" class="doc-file-picker__name">{{ selectedFile.name }}</span>
+        </button>
+
+        <ion-item class="field-item" lines="none" *ngIf="def.needsNumber">
+          <ion-label position="stacked">Número del documento</ion-label>
+          <ion-input
+            name="documentNumber"
+            [(ngModel)]="documentNumber"
+            placeholder="Número tal como aparece en el documento"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item class="field-item" lines="none" *ngIf="def.canExpire">
+          <ion-label position="stacked">Vence (opcional)</ion-label>
+          <ion-input type="date" name="expiresAt" [(ngModel)]="expiresAt" [min]="today"></ion-input>
+        </ion-item>
+
+        <ion-text color="danger" *ngIf="submitError" class="error-text" role="alert">
+          {{ submitError }}
+        </ion-text>
+
+        <div class="doc-form__actions">
+          <ion-button fill="clear" type="button" class="btn-cancel" (click)="closeForm()" [disabled]="saving">
+            Cancelar
+          </ion-button>
+          <ion-button type="submit" class="btn-submit" [disabled]="saving">
+            <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+            <span *ngIf="!saving">Enviar</span>
+          </ion-button>
+        </div>
+      </form>
+    </article>
+
+    <!-- Opcionales -->
+    <h3 class="doc-section-title">Opcionales</h3>
+    <p class="doc-section-hint">
+      Suman confianza a tu perfil, pero no bloquean tu disponibilidad.
+    </p>
+
+    <article class="doc-row" *ngFor="let def of optionalDefs">
+      <div class="doc-row__head">
+        <div class="doc-row__text">
+          <strong>{{ def.label }}</strong>
+          <small>{{ def.hint }}</small>
+        </div>
+        <span
+          *ngIf="docFor(def.type)"
+          [class]="'status-pill ' + statusClass(docFor(def.type)?.status)"
+        >
+          {{ statusLabel(docFor(def.type)) }}
+        </span>
+      </div>
+
+      <p class="doc-row__rejection" *ngIf="docFor(def.type)?.status === 'rejected' && docFor(def.type)?.rejectionReason">
+        Motivo del rechazo: {{ docFor(def.type)?.rejectionReason }}
+      </p>
+
+      <div class="doc-row__actions">
+        <button
+          type="button"
+          class="doc-action"
+          *ngIf="canView(docFor(def.type))"
+          (click)="viewDocument(docFor(def.type)!)"
+          [disabled]="viewingId === docFor(def.type)?.id"
+        >
+          <ion-spinner *ngIf="viewingId === docFor(def.type)?.id" name="crescent"></ion-spinner>
+          <ng-container *ngIf="viewingId !== docFor(def.type)?.id">
+            <ion-icon name="eye-outline"></ion-icon>
+            Ver
+          </ng-container>
+        </button>
+        <button
+          type="button"
+          class="doc-action doc-action--primary"
+          *ngIf="activeDef?.type !== def.type && docFor(def.type)?.status !== 'approved'"
+          (click)="openForm(def)"
+        >
+          <ion-icon name="cloud-upload-outline"></ion-icon>
+          {{ actionLabel(def) }}
+        </button>
+      </div>
+
+      <form
+        class="doc-form"
+        *ngIf="activeDef?.type === def.type"
+        (ngSubmit)="submitUpload()"
+        novalidate
+      >
+        <button type="button" class="doc-file-picker" (click)="pickFile()">
+          <ion-icon name="cloud-upload-outline"></ion-icon>
+          <span *ngIf="!selectedFile">Elegir archivo (PDF, JPG o PNG · máx. 5 MB)</span>
+          <span *ngIf="selectedFile" class="doc-file-picker__name">{{ selectedFile.name }}</span>
+        </button>
+
+        <ion-item class="field-item" lines="none" *ngIf="def.needsNumber">
+          <ion-label position="stacked">Número del documento</ion-label>
+          <ion-input
+            name="documentNumber"
+            [(ngModel)]="documentNumber"
+            placeholder="Número tal como aparece en el documento"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item class="field-item" lines="none" *ngIf="def.canExpire">
+          <ion-label position="stacked">Vence (opcional)</ion-label>
+          <ion-input type="date" name="expiresAt" [(ngModel)]="expiresAt" [min]="today"></ion-input>
+        </ion-item>
+
+        <ion-text color="danger" *ngIf="submitError" class="error-text" role="alert">
+          {{ submitError }}
+        </ion-text>
+
+        <div class="doc-form__actions">
+          <ion-button fill="clear" type="button" class="btn-cancel" (click)="closeForm()" [disabled]="saving">
+            Cancelar
+          </ion-button>
+          <ion-button type="submit" class="btn-submit" [disabled]="saving">
+            <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+            <span *ngIf="!saving">Enviar</span>
+          </ion-button>
+        </div>
+      </form>
+    </article>
+
+  </ng-container>
+
+</div>
