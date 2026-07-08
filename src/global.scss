@@ -1,0 +1,330 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+ion-app {
+  background: var(--c-bg);
+  color: var(--c-text-1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ─── Toolbar & Navigation ─── */
+
+ion-toolbar {
+  --background: var(--c-surface);
+  --color: var(--c-text-1);
+  --border-color: var(--c-border);
+  --padding-top: 0;
+  --padding-bottom: 0;
+}
+
+ion-title {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.2px;
+}
+
+ion-tab-bar {
+  --background: var(--c-surface);
+  --border: 1px solid var(--c-border);
+  --color: var(--c-text-3);
+  --color-selected: var(--c-text-1);
+  height: 60px;
+}
+
+ion-tab-button {
+  --color: var(--c-text-3);
+  --color-selected: var(--c-text-1);
+
+  ion-icon { font-size: 22px; }
+
+  span {
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+}
+
+ion-content {
+  --color: var(--c-text-1);
+  --background: var(--c-bg);
+}
+
+/* ─── Buttons ─── */
+
+ion-button {
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.1px;
+  --border-radius: 12px;
+  --box-shadow: none;
+
+  &[fill="clear"] {
+    --color: var(--c-text-2);
+    font-weight: 600;
+  }
+
+  &[fill="outline"] {
+    --border-color: var(--c-border);
+    --color: var(--c-text-1);
+    --border-width: 1.5px;
+  }
+}
+
+/* ─── Form inputs ─── */
+
+ion-input,
+ion-textarea,
+ion-select,
+ion-searchbar {
+  --color: var(--c-text-1);
+  --placeholder-color: var(--c-text-3);
+  color: var(--c-text-1);
+}
+
+ion-item {
+  --background: var(--c-surface);
+  --color: var(--c-text-1);
+  --border-color: var(--c-border);
+  --highlight-color-focused: var(--c-text-1);
+}
+
+ion-item ion-label,
+ion-item ion-text {
+  color: var(--c-text-1);
+}
+
+/* ─── Page intro (section header) ─── */
+
+.page-intro {
+  margin: 4px 0 24px;
+
+  h1 {
+    margin: 6px 0 8px;
+    color: var(--c-text-1);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.5px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--c-text-2);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+}
+
+/* ─── Eyebrow label ─── */
+
+.eyebrow {
+  margin: 0;
+  color: var(--c-text-3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ─── Section heading ─── */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1,
+  h2 {
+    color: var(--c-text-1);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+}
+
+/* ─── Content section wrapper ─── */
+
+.content-section {
+  padding: 20px 16px;
+}
+
+/* ─── Card stack ─── */
+
+.card-stack {
+  display: grid;
+  gap: 12px;
+}
+
+/* ─── Info card ─── */
+
+.info-card,
+.empty-state {
+  padding: 18px;
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.info-card {
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0 0 8px;
+    color: var(--c-text-1);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--c-text-2);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+}
+
+/* ─── Empty state ─── */
+
+.empty-state {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+
+  strong {
+    color: var(--c-text-1);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  span {
+    color: var(--c-text-2);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+
+/* ─── Form stack ─── */
+
+.form-stack {
+  display: grid;
+  gap: 12px;
+
+  ion-item {
+    --background: var(--c-surface);
+    --border-color: var(--c-border);
+    --border-radius: 12px;
+    --padding-start: 14px;
+    --inner-padding-end: 14px;
+    --color: var(--c-text-1);
+    --highlight-color-focused: var(--c-text-1);
+    border-radius: 12px;
+    border: 1px solid var(--c-border);
+  }
+}
+
+/* ─── Chips ─── */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  span {
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--c-border);
+    background: var(--c-surface-2);
+    color: var(--c-text-2);
+    font-size: 11px;
+    font-weight: 600;
+  }
+}
+
+/* ─── Document row ─── */
+
+.document-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    margin-top: 4px;
+    color: var(--c-text-3);
+    font-size: 12px;
+  }
+}
+
+/* ─── Status pills (verificación / documentos) ─── */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+  color: var(--c-text-2);
+
+  &.is-pending {
+    background: var(--c-accent-soft);
+    border-color: transparent;
+    color: var(--c-accent);
+  }
+
+  &.is-approved {
+    background: var(--c-text-1);
+    border-color: transparent;
+    color: var(--c-bg);
+  }
+
+  &.is-rejected {
+    background: rgba(220, 38, 38, 0.08);
+    border-color: transparent;
+    color: var(--ion-color-danger);
+  }
+}
+
+/* ─── Inline field error ─── */
+
+.field-error {
+  margin: 2px 4px 0;
+  color: var(--ion-color-danger);
+  font-size: 12px;
+  font-weight: 500;
+}

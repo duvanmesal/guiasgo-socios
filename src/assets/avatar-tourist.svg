@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Avatar turista">
+  <rect width="160" height="160" rx="28" fill="#F4F4F5"/>
+  <circle cx="80" cy="64" r="26" fill="#52525B"/>
+  <path d="M36 141c4-26 21-40 44-40s40 14 44 40a4 4 0 0 1-4 5H40a4 4 0 0 1-4-5Z" fill="#A1A1AA"/>
+  <path d="M56 40c0-9 11-16 24-16s24 7 24 16l-2 5H58l-2-5Z" fill="#D97706"/>
+</svg>

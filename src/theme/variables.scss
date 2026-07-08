@@ -1,0 +1,165 @@
+/* ============================================================
+   GuiasGoColombia — Design tokens
+   Base: near-black zinc neutrals + single amber accent.
+   Light is the default; dark mode mirrors every semantic token
+   so components that read --c-* need no per-page overrides.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* --- Primary: near-black --- */
+  --ion-color-primary: #09090B;
+  --ion-color-primary-rgb: 9, 9, 11;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #000000;
+  --ion-color-primary-tint: #27272A;
+
+  /* --- Secondary: dark zinc --- */
+  --ion-color-secondary: #3F3F46;
+  --ion-color-secondary-rgb: 63, 63, 70;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #27272A;
+  --ion-color-secondary-tint: #52525B;
+
+  /* --- Tertiary: amber (the one accent) --- */
+  --ion-color-tertiary: #D97706;
+  --ion-color-tertiary-rgb: 217, 119, 6;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #B45309;
+  --ion-color-tertiary-tint: #F59E0B;
+
+  /* --- Success: dark (verified state) --- */
+  --ion-color-success: #09090B;
+  --ion-color-success-rgb: 9, 9, 11;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #000000;
+  --ion-color-success-tint: #27272A;
+
+  /* --- Warning: amber --- */
+  --ion-color-warning: #D97706;
+  --ion-color-warning-rgb: 217, 119, 6;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #B45309;
+  --ion-color-warning-tint: #F59E0B;
+
+  /* --- Danger --- */
+  --ion-color-danger: #DC2626;
+  --ion-color-danger-rgb: 220, 38, 38;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #B91C1C;
+  --ion-color-danger-tint: #EF4444;
+
+  /* --- Background & Text (Ionic globals) --- */
+  --ion-background-color: #FAFAFA;
+  --ion-background-color-rgb: 250, 250, 250;
+  --ion-text-color: #09090B;
+  --ion-text-color-rgb: 9, 9, 11;
+
+  /* --- Typography --- */
+  --ion-font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* ---------- Semantic design tokens ---------- */
+  --c-bg:            #FAFAFA;   /* page background            */
+  --c-surface:       #FFFFFF;   /* card / sheet / toolbar     */
+  --c-surface-2:     #F4F4F5;   /* inset field / muted fill   */
+  --c-surface-3:     #E4E4E7;   /* pressed / handle           */
+  --c-border:        #E4E4E7;
+  --c-border-muted:  #F0F0F0;
+  --c-text-1:        #09090B;   /* primary text               */
+  --c-text-2:        #52525B;   /* secondary text             */
+  --c-text-3:        #A1A1AA;   /* tertiary / captions        */
+  --c-accent:        #D97706;   /* the single amber accent    */
+  --c-accent-soft:   #FEF3E2;   /* accent tint background     */
+  --c-rating:        #D97706;
+  --c-on-accent:     #FFFFFF;
+
+  /* Elevation — tinted with the ink color, never flat gray */
+  --shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.06);
+  --shadow-md: 0 1px 3px rgba(9, 9, 11, 0.05), 0 6px 16px rgba(9, 9, 11, 0.06);
+  --shadow-lg: 0 8px 30px rgba(9, 9, 11, 0.14);
+
+  /* Radii */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+
+  /* --- Background steps (zinc scale) --- */
+  --ion-background-color-step-50:  #F4F4F5;
+  --ion-background-color-step-100: #E4E4E7;
+  --ion-background-color-step-150: #D4D4D8;
+  --ion-background-color-step-200: #A1A1AA;
+  --ion-background-color-step-250: #71717A;
+  --ion-background-color-step-300: #52525B;
+  --ion-background-color-step-350: #3F3F46;
+  --ion-background-color-step-400: #27272A;
+  --ion-background-color-step-450: #18181B;
+  --ion-background-color-step-500: #09090B;
+}
+
+/* ============================================================
+   Dark mode — mirrors every semantic token.
+   Triggers on OS preference OR a .theme-dark class on <html>
+   (so a future in-app toggle can force it).
+   ============================================================ */
+@mixin dark-tokens {
+  color-scheme: dark;
+
+  --ion-background-color: #09090B;
+  --ion-background-color-rgb: 9, 9, 11;
+  --ion-text-color: #FAFAFA;
+  --ion-text-color-rgb: 250, 250, 250;
+
+  --ion-color-primary: #FAFAFA;
+  --ion-color-primary-rgb: 250, 250, 250;
+  --ion-color-primary-contrast: #09090B;
+  --ion-color-primary-contrast-rgb: 9, 9, 11;
+  --ion-color-primary-shade: #E4E4E7;
+  --ion-color-primary-tint: #FFFFFF;
+
+  /* accent brightens slightly for contrast on ink */
+  --ion-color-tertiary: #F59E0B;
+  --ion-color-tertiary-rgb: 245, 158, 11;
+
+  --c-bg:            #09090B;
+  --c-surface:       #18181B;
+  --c-surface-2:     #232327;
+  --c-surface-3:     #3F3F46;
+  --c-border:        #27272A;
+  --c-border-muted:  #202024;
+  --c-text-1:        #FAFAFA;
+  --c-text-2:        #A1A1AA;
+  --c-text-3:        #71717A;
+  --c-accent:        #F59E0B;
+  --c-accent-soft:   #2A2010;
+  --c-rating:        #F59E0B;
+  --c-on-accent:     #09090B;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.55);
+
+  --ion-background-color-step-50:  #18181B;
+  --ion-background-color-step-100: #232327;
+  --ion-background-color-step-150: #27272A;
+  --ion-background-color-step-200: #3F3F46;
+  --ion-background-color-step-250: #52525B;
+  --ion-background-color-step-300: #71717A;
+  --ion-background-color-step-350: #A1A1AA;
+  --ion-background-color-step-400: #D4D4D8;
+  --ion-background-color-step-450: #E4E4E7;
+  --ion-background-color-step-500: #FAFAFA;
+}
+
+/* Dark mode is opt-in only, via a .theme-dark class on <html>.
+   It is intentionally NOT wired to prefers-color-scheme yet: the
+   feature pages still hardcode light surfaces, so auto-activating
+   dark would put light text on light cards. Re-enable the media
+   query once every page reads the --c-* tokens. */
+:root.theme-dark { @include dark-tokens; }

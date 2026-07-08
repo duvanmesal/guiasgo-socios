@@ -1,0 +1,176 @@
+/* ============================================================
+   GuiasGoColombia — Interaction & motion layer
+   Rules:
+   · Only animate transform / opacity (compositor-friendly).
+   · Spring-like easing, short durations.
+   · Everything degrades to nothing under reduced-motion.
+   Entrance animations fire on DOM creation, so navigating to
+   any Ionic page replays them for free.
+   ============================================================ */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* decel, "settle" */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* slight overshoot */
+  --dur-fast: 0.14s;
+  --dur-med: 0.28s;
+  --dur-slow: 0.5s;
+}
+
+/* ─── Keyframes ─── */
+
+@keyframes gg-fade-up {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes gg-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes gg-scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes gg-sheet-up {
+  from { transform: translate3d(0, 100%, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes gg-shimmer {
+  from { background-position: -180% 0; }
+  to   { background-position: 180% 0; }
+}
+
+/* ─── Page entrance on shared structural blocks ─── */
+
+.content-section,
+.page-intro {
+  animation: gg-fade-up var(--dur-slow) var(--ease-out) both;
+}
+
+/* Staggered reveal for stacked cards / list rows */
+.card-stack > *,
+.info-card {
+  animation: gg-fade-up 0.44s var(--ease-out) both;
+}
+
+.card-stack > *:nth-child(1) { animation-delay: 0.02s; }
+.card-stack > *:nth-child(2) { animation-delay: 0.07s; }
+.card-stack > *:nth-child(3) { animation-delay: 0.12s; }
+.card-stack > *:nth-child(4) { animation-delay: 0.17s; }
+.card-stack > *:nth-child(5) { animation-delay: 0.22s; }
+.card-stack > *:nth-child(n + 6) { animation-delay: 0.26s; }
+
+.empty-state { animation: gg-scale-in var(--dur-med) var(--ease-out) both; }
+
+/* ─── Tactile feedback on pressable elements ─── */
+
+ion-button {
+  transition: transform var(--dur-fast) var(--ease-out);
+
+  &:active { transform: scale(0.97); }
+}
+
+.info-card,
+.chips span {
+  transition: transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-med) var(--ease-out),
+              border-color var(--dur-med) var(--ease-out);
+}
+
+/* Cards that navigate somewhere get a gentle press */
+a.info-card:active,
+.info-card[button]:active,
+.info-card.is-tappable:active {
+  transform: scale(0.985);
+}
+
+/* ─── Inputs / items focus lift ─── */
+
+ion-item {
+  transition: border-color var(--dur-med) var(--ease-out),
+              box-shadow var(--dur-med) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+
+.form-stack ion-item.item-has-focus {
+  border-color: var(--c-text-1) !important;
+  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.06);
+}
+
+/* ─── Segment / chip selection ─── */
+
+ion-segment-button,
+ion-tab-button {
+  transition: color var(--dur-med) var(--ease-out);
+
+  ion-icon { transition: transform var(--dur-med) var(--ease-spring); }
+  &.tab-selected ion-icon,
+  &.segment-button-checked ion-icon { transform: scale(1.12); }
+}
+
+/* ─── Expandable panel (e.g. preferences) ─── */
+
+.prefs,
+.expand-enter {
+  animation: gg-fade-up var(--dur-med) var(--ease-out) both;
+}
+
+/* ─── Bottom sheet ─── */
+
+.sheet {
+  animation: gg-sheet-up 0.42s var(--ease-out) both;
+}
+
+/* ─── Spinners keep their motion; give async CTAs a soft swap ─── */
+
+ion-spinner { animation-duration: 0.9s; }
+
+/* ─── Skeleton loader utility ─── */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-surface-2);
+  border-radius: var(--r-sm);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%
+    );
+    background-size: 180% 100%;
+    animation: gg-shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+:root.theme-dark .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+}
+
+/* ─── Respect reduced-motion: kill all non-essential motion ─── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  /* Loaders remain animated — they communicate real state */
+  ion-spinner,
+  ion-spinner *,
+  .skeleton::after {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
