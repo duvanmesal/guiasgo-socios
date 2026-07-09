@@ -200,6 +200,74 @@
   }
 }
 
+/* ─── Historial de revisión ─── */
+
+.history-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+
+  h3 { margin: 0; }
+
+  ion-icon {
+    font-size: 16px;
+    color: var(--c-text-3);
+    transition: transform 0.15s;
+
+    &.is-open { transform: rotate(90deg); }
+  }
+}
+
+.history-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+
+  li {
+    padding: 10px 12px;
+    border: 1px solid var(--c-border);
+    border-radius: 10px;
+    background: var(--c-surface-2);
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+
+    strong {
+      color: var(--c-text-1);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    small {
+      flex-shrink: 0;
+      color: var(--c-text-3);
+      font-size: 11px;
+    }
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--c-text-2);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  &__reason {
+    color: var(--ion-color-danger) !important;
+  }
+}
+
 /* ─── Decisión ─── */
 
 .decision-card {

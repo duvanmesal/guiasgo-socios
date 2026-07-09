@@ -25,6 +25,7 @@
         <div class="detail-card__head">
           <div>
             <h2>{{ guide.fullName || 'Guía sin nombre' }}</h2>
+            <small *ngIf="guide.email">{{ guide.email }}</small>
             <small>{{ guide.city }} · {{ guide.yearsExperience }} años · {{ guide.hourlyRate | number }} COP/h</small>
           </div>
           <span [class]="'status-pill ' + statusClass(guide.verificationStatus)">
@@ -213,6 +214,30 @@
             <span *ngIf="profileAction !== 'approved'">Aprobar perfil</span>
           </ion-button>
         </div>
+      </section>
+
+      <!-- Historial de revisión -->
+      <section class="detail-card history-card" *ngIf="history.length">
+        <button type="button" class="history-toggle" (click)="toggleHistory()">
+          <h3>Historial de revisión ({{ history.length }})</h3>
+          <ion-icon [name]="historyOpen ? 'chevron-forward' : 'chevron-forward'" [class.is-open]="historyOpen"></ion-icon>
+        </button>
+
+        <ul class="history-list" *ngIf="historyOpen">
+          <li *ngFor="let entry of history">
+            <div class="history-list__head">
+              <strong>{{ entry.targetLabel }}</strong>
+              <small>{{ entry.createdAt | date: 'dd MMM yyyy, HH:mm' }}</small>
+            </div>
+            <p>
+              {{ historyStatusLabels[entry.previousStatus] || entry.previousStatus }}
+              →
+              <strong>{{ historyStatusLabels[entry.newStatus] || entry.newStatus }}</strong>
+              <ng-container *ngIf="entry.reviewerName"> · por {{ entry.reviewerName }}</ng-container>
+            </p>
+            <p class="history-list__reason" *ngIf="entry.reason">{{ entry.reason }}</p>
+          </li>
+        </ul>
       </section>
 
     </ng-container>

@@ -131,10 +131,11 @@ export const CERTIFICATION_STATUS_LABELS: Record<CertificationStatus, string> = 
 };
 
 export const VERIFICATION_STATUS_LABELS: Record<string, string> = {
-  pending: 'En revision',
+  pending: 'Pendiente',
   in_review: 'En revision',
   approved: 'Aprobado',
   rejected: 'Rechazado',
+  suspended: 'Suspendido',
 };
 
 export const SERVICE_STATUS_LABELS: Record<ServiceStatus, string> = {

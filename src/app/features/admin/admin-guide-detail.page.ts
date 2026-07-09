@@ -23,7 +23,7 @@ import {
   VERIFICATION_STATUS_LABELS,
 } from '../../core/constants/catalog.constants';
 import { GuideCertification, GuideProfile } from '../../core/models/domain.models';
-import { AdminApiService } from '../../core/services/admin-api.service';
+import { AdminApiService, ReviewHistoryEntry } from '../../core/services/admin-api.service';
 
 /**
  * Detalle de un socio para revision: perfil, documentos obligatorios y
@@ -56,10 +56,20 @@ export class AdminGuideDetailPage {
   readonly statusLabels = CERTIFICATION_STATUS_LABELS;
   readonly verificationLabels = VERIFICATION_STATUS_LABELS;
 
-  guide: GuideProfile | null = null;
+  guide: (GuideProfile & { email?: string | null }) | null = null;
   documents: GuideCertification[] = [];
+  history: ReviewHistoryEntry[] = [];
+  historyOpen = false;
   loading = false;
   errorMessage = '';
+
+  readonly historyStatusLabels: Record<string, string> = {
+    pending: 'Pendiente',
+    in_review: 'En revisión',
+    approved: 'Aprobado',
+    rejected: 'Rechazado',
+    suspended: 'Suspendido',
+  };
 
   /** Documento con el formulario de rechazo abierto. */
   rejectingId = '';
@@ -99,6 +109,15 @@ export class AdminGuideDetailPage {
         this.errorMessage = 'No pudimos cargar el detalle del socio.';
       },
     });
+
+    this.adminApi.listReviewHistory(guideId).subscribe({
+      next: (history) => (this.history = history),
+      error: () => undefined,
+    });
+  }
+
+  toggleHistory(): void {
+    this.historyOpen = !this.historyOpen;
   }
 
   requiredDocuments(): GuideCertification[] {

@@ -1,7 +1,14 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Panel de revisión</ion-title>
-    <ion-button slot="end" fill="clear" class="btn-logout" (click)="logout()" [disabled]="loggingOut">
+    <ion-button
+      slot="end"
+      fill="clear"
+      class="btn-logout"
+      (click)="logout()"
+      [disabled]="loggingOut"
+      aria-label="Cerrar sesión"
+    >
       <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
     </ion-button>
   </ion-toolbar>
@@ -16,6 +23,53 @@
       <p>Revisa sus documentos y aprueba los perfiles que cumplan los requisitos.</p>
     </div>
 
+    <!-- Contador global de documentos pendientes -->
+    <div class="stat-chip" *ngIf="pendingDocumentsTotal > 0">
+      <ion-icon name="document-text-outline"></ion-icon>
+      {{ pendingDocumentsTotal === 1
+        ? '1 documento pendiente de revisión'
+        : pendingDocumentsTotal + ' documentos pendientes de revisión' }}
+    </div>
+
+    <!-- Búsqueda -->
+    <label class="search-box">
+      <span class="sr-only">Buscar socio</span>
+      <input
+        type="search"
+        [(ngModel)]="searchTerm"
+        placeholder="Buscar por nombre, correo o ciudad"
+        autocomplete="off"
+      />
+    </label>
+
+    <!-- Filtro por estado -->
+    <div class="filter-row" role="group" aria-label="Filtrar por estado">
+      <button
+        type="button"
+        class="filter-pill"
+        [class.is-active]="statusFilter === 'all'"
+        (click)="setFilter('all')"
+      >
+        Todos ({{ countFor('all') }})
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.is-active]="statusFilter === 'in_review'"
+        (click)="setFilter('in_review')"
+      >
+        En revisión ({{ countFor('in_review') }})
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.is-active]="statusFilter === 'pending'"
+        (click)="setFilter('pending')"
+      >
+        Pendientes ({{ countFor('pending') }})
+      </button>
+    </div>
+
     <div class="admin-loading" *ngIf="loading">
       <ion-spinner name="crescent"></ion-spinner>
     </div>
@@ -24,15 +78,19 @@
       {{ errorMessage }}
     </ion-text>
 
-    <div class="empty-state" *ngIf="!loading && !errorMessage && guides.length === 0">
-      <strong>No hay socios en revisión</strong>
-      <span>Cuando un socio envíe sus documentos obligatorios aparecerá aquí.</span>
+    <div class="empty-state" *ngIf="!loading && !errorMessage && filteredGuides().length === 0">
+      <strong>{{ guides.length === 0 ? 'No hay socios en revisión' : 'Sin resultados con este filtro' }}</strong>
+      <span>
+        {{ guides.length === 0
+          ? 'Cuando un socio envíe sus documentos obligatorios aparecerá aquí.'
+          : 'Ajusta la búsqueda o el filtro de estado.' }}
+      </span>
     </div>
 
-    <a class="guide-card" *ngFor="let guide of guides" [routerLink]="['/admin/guides', guide.id]">
+    <a class="guide-card" *ngFor="let guide of filteredGuides()" [routerLink]="['/admin/guides', guide.id]">
       <div class="guide-card__text">
         <strong>{{ guide.fullName || 'Guía sin nombre' }}</strong>
-        <small>{{ guide.city }} · {{ guide.yearsExperience }} años de experiencia</small>
+        <small>{{ guide.email || guide.city }} · {{ guide.city }}</small>
       </div>
       <div class="guide-card__side">
         <span [class]="'status-pill ' + statusClass(guide.verificationStatus)">

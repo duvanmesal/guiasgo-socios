@@ -1,9 +1,10 @@
-import { NgIf } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
+  IonButton,
   IonContent,
   IonFooter,
   IonHeader,
@@ -14,7 +15,10 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 
+import { REQUIRED_DOCUMENTS } from '../../core/constants/catalog.constants';
 import { GuideProfileStore } from '../../core/facades/guide-profile.store';
+import { GuideCertification } from '../../core/models/domain.models';
+import { GuideCertificationsApiService } from '../../core/services/guide-certifications-api.service';
 import { AppTabBarComponent } from '../../shared/components/app-tab-bar/app-tab-bar.component';
 
 @Component({
@@ -24,6 +28,7 @@ import { AppTabBarComponent } from '../../shared/components/app-tab-bar/app-tab-
   imports: [
     AppTabBarComponent,
     FormsModule,
+    IonButton,
     IonContent,
     IonFooter,
     IonHeader,
@@ -32,7 +37,9 @@ import { AppTabBarComponent } from '../../shared/components/app-tab-bar/app-tab-
     IonTitle,
     IonToggle,
     IonToolbar,
+    NgFor,
     NgIf,
+    RouterLink,
   ],
 })
 export class AvailabilityPage {
@@ -43,11 +50,28 @@ export class AvailabilityPage {
   saving = false;
   errorMessage = '';
   successMessage = '';
+  documents: GuideCertification[] = [];
 
+  private readonly certificationsApi = inject(GuideCertificationsApiService);
   private readonly router = inject(Router);
 
   ionViewWillEnter(): void {
     this.load();
+  }
+
+  /** Tipos obligatorios que aun no tienen documento aprobado. */
+  missingRequired(): string[] {
+    return REQUIRED_DOCUMENTS.filter(
+      (def) =>
+        !this.documents.some(
+          (doc) => doc.documentType === def.type && doc.status === 'approved',
+        ),
+    ).map((def) => def.label);
+  }
+
+  /** El switch se habilita solo cuando no hay ninguna causa de bloqueo. */
+  canToggle(): boolean {
+    return this.store.isApproved() && this.missingRequired().length === 0;
   }
 
   load(): void {
@@ -69,6 +93,11 @@ export class AvailabilityPage {
 
         this.errorMessage = 'No pudimos cargar tu disponibilidad actual.';
       },
+    });
+
+    this.certificationsApi.listMyCertifications().subscribe({
+      next: (documents) => (this.documents = documents),
+      error: () => undefined,
     });
   }
 

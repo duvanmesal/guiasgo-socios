@@ -32,7 +32,7 @@
           <ion-toggle
             [(ngModel)]="availableNow"
             (ionChange)="onToggle()"
-            [disabled]="saving || !store.isApproved()"
+            [disabled]="saving || !canToggle()"
             aria-label="Disponible ahora"
           ></ion-toggle>
         </div>
@@ -51,13 +51,29 @@
         {{ errorMessage }}
       </p>
 
-      <!-- Aviso cuando aún no está aprobado -->
-      <section class="info-card" *ngIf="!store.isApproved()">
-        <h2>Tu perfil está en revisión</h2>
-        <p>
-          Solo los guías con perfil aprobado pueden ponerse disponibles. Ya
-          revisamos tus documentos; te avisaremos apenas quede listo.
-        </p>
+      <!-- Causa exacta del bloqueo -->
+      <section class="info-card" *ngIf="!canToggle()">
+        <h2>¿Por qué no puedo activarme?</h2>
+
+        <ul class="block-causes">
+          <li *ngIf="!store.isApproved()">
+            Tu perfil aún no está aprobado por el equipo
+            ({{ profile.verificationStatus === 'rejected' ? 'fue rechazado; revisa tus documentos' : 'está en revisión' }}).
+          </li>
+          <li *ngFor="let missing of missingRequired()">
+            Falta aprobar: <strong>{{ missing }}</strong>
+          </li>
+        </ul>
+
+        <ion-button
+          expand="block"
+          fill="outline"
+          class="btn-docs"
+          routerLink="/documents"
+          *ngIf="missingRequired().length"
+        >
+          Completar mis documentos
+        </ion-button>
       </section>
 
     </ng-container>

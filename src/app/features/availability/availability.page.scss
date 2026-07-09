@@ -100,3 +100,24 @@ ion-toggle {
 .info-card {
   margin-top: 20px;
 }
+
+.block-causes {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--c-text-2);
+  font-size: 13px;
+  line-height: 1.6;
+
+  strong {
+    color: var(--c-text-1);
+  }
+}
+
+.btn-docs {
+  height: 46px;
+  font-size: 14px;
+  margin-top: 12px;
+  --border-color: var(--c-border);
+  --color: var(--c-text-1);
+  --border-radius: 12px;
+}

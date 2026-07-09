@@ -12,7 +12,7 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 
-import { VERIFICATION_STATUS_LABELS } from '../../core/constants/catalog.constants';
+import { REQUIRED_DOCUMENTS, VERIFICATION_STATUS_LABELS } from '../../core/constants/catalog.constants';
 import { GuideProfileStore } from '../../core/facades/guide-profile.store';
 import { GuideCertification } from '../../core/models/domain.models';
 import { GuideCertificationsApiService } from '../../core/services/guide-certifications-api.service';
@@ -55,6 +55,24 @@ export class HomePage {
 
   get pendingDocuments(): number {
     return this.documents.filter((doc) => doc.status === 'pending').length;
+  }
+
+  get requiredTotal(): number {
+    return REQUIRED_DOCUMENTS.length;
+  }
+
+  get approvedRequired(): number {
+    return REQUIRED_DOCUMENTS.filter((def) =>
+      this.documents.some(
+        (doc) => doc.documentType === def.type && doc.status === 'approved',
+      ),
+    ).length;
+  }
+
+  get rejectedRequired(): number {
+    return this.documents.filter(
+      (doc) => doc.isRequired && doc.status === 'rejected',
+    ).length;
   }
 
   ionViewWillEnter(): void {

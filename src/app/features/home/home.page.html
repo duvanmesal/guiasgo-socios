@@ -21,6 +21,20 @@
 
     <ng-container *ngIf="store.profile() as profile">
 
+      <!-- Documentos rechazados: accion inmediata -->
+      <a class="alert-card" routerLink="/documents" *ngIf="rejectedRequired > 0">
+        <ion-icon name="alert-circle"></ion-icon>
+        <div class="alert-card__body">
+          <strong>
+            {{ rejectedRequired === 1
+              ? 'Tienes 1 documento obligatorio rechazado'
+              : 'Tienes ' + rejectedRequired + ' documentos obligatorios rechazados' }}
+          </strong>
+          <span>Revisa el motivo y vuelve a subirlos para continuar.</span>
+        </div>
+        <ion-icon class="alert-card__chevron" name="chevron-forward"></ion-icon>
+      </a>
+
       <!-- Verificación -->
       <a class="status-card" routerLink="/documents">
         <div
@@ -44,9 +58,9 @@
             Tu perfil genera confianza: estás verificado.
           </span>
           <span *ngIf="profile.verificationStatus === 'pending' || profile.verificationStatus === 'in_review'">
-            {{ pendingDocuments > 0
-              ? 'Tus documentos están en revisión.'
-              : 'Envía tus documentos para acelerar la aprobación.' }}
+            {{ approvedRequired }} de {{ requiredTotal }} obligatorios aprobados{{
+              pendingDocuments > 0 ? ' · ' + pendingDocuments + ' en revisión' : ''
+            }}
           </span>
           <span *ngIf="profile.verificationStatus === 'rejected'">
             Revisa tus documentos y vuelve a enviarlos.
