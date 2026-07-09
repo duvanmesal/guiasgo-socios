@@ -34,11 +34,43 @@ export class ServicesApiService {
     return this.http.get<PaginatedResponse<ServiceRequest>>(`${this.baseUrl}/services/me`, { params });
   }
 
+  getById(id: string): Observable<ServiceRequest> {
+    return this.http.get<ServiceRequest>(`${this.baseUrl}/services/${id}`);
+  }
+
   accept(id: string): Observable<ServiceRequest> {
     return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/accept`, {});
   }
 
   reject(id: string, reason?: string): Observable<ServiceRequest> {
     return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/reject`, reason ? { reason } : {});
+  }
+
+  /* --- Avance operativo del servicio (solo el guia asignado) --- */
+
+  markOnWay(id: string): Observable<ServiceRequest> {
+    return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/on-way`, {});
+  }
+
+  markMeetingPoint(id: string): Observable<ServiceRequest> {
+    return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/meeting-point`, {});
+  }
+
+  start(id: string): Observable<ServiceRequest> {
+    return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/start`, {});
+  }
+
+  complete(id: string, routeSummary?: string): Observable<ServiceRequest> {
+    return this.http.patch<ServiceRequest>(
+      `${this.baseUrl}/services/${id}/complete`,
+      routeSummary ? { routeSummary } : {},
+    );
+  }
+
+  cancel(id: string, reason: string, notes?: string): Observable<ServiceRequest> {
+    return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/cancel`, {
+      reason,
+      notes,
+    });
   }
 }

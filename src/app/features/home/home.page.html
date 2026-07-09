@@ -21,6 +21,18 @@
 
     <ng-container *ngIf="store.profile() as profile">
 
+      <!-- Servicio en curso -->
+      <a class="status-card status-card--live" routerLink="/service/active" *ngIf="activeService">
+        <div class="status-card__icon is-approved">
+          <ion-icon name="navigate-outline"></ion-icon>
+        </div>
+        <div class="status-card__body">
+          <strong>Servicio en curso</strong>
+          <span>{{ activeService.meetingPoint }} · continúa el paso a paso.</span>
+        </div>
+        <ion-icon class="status-card__chevron" name="chevron-forward"></ion-icon>
+      </a>
+
       <!-- Documentos rechazados: accion inmediata -->
       <a class="alert-card" routerLink="/documents" *ngIf="rejectedRequired > 0">
         <ion-icon name="alert-circle"></ion-icon>

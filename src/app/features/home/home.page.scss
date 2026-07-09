@@ -16,6 +16,10 @@
   font-weight: 500;
 }
 
+.status-card--live {
+  border: 1.5px solid var(--c-accent) !important;
+}
+
 /* ─── Alerta de documentos rechazados ─── */
 
 .alert-card {

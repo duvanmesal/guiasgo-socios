@@ -45,6 +45,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/requests/requests.page').then((m) => m.RequestsPage),
   },
   {
+    path: 'service/active',
+    canActivate: [authGuard, guideGuard],
+    loadComponent: () =>
+      import('./features/active-service/active-service.page').then((m) => m.ActiveServicePage),
+  },
+  {
     path: 'availability',
     canActivate: [authGuard, guideGuard],
     loadComponent: () => import('./features/availability/availability.page').then((m) => m.AvailabilityPage),

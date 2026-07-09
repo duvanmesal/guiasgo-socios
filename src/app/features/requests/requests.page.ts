@@ -1,7 +1,7 @@
 import { CurrencyPipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnDestroy } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import {
   IonButton,
@@ -53,6 +53,7 @@ export class RequestsPage implements OnDestroy {
 
   private readonly services = inject(ServicesApiService);
   private readonly realtime = inject(RealtimeService);
+  private readonly router = inject(Router);
   private pollTimer?: ReturnType<typeof setInterval>;
   private tickTimer?: ReturnType<typeof setInterval>;
   private realtimeSubs: Subscription[] = [];
@@ -106,7 +107,8 @@ export class RequestsPage implements OnDestroy {
       next: () => {
         this.actionLoadingId = null;
         this.removeRequest(request.id);
-        this.infoMessage = 'Solicitud aceptada. Coordina el encuentro con el turista.';
+        // El siguiente paso del socio vive en la pantalla de servicio activo.
+        void this.router.navigate(['/service/active']);
       },
       error: (error: unknown) => {
         this.actionLoadingId = null;

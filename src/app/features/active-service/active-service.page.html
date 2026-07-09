@@ -1,0 +1,125 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Servicio activo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="content-section service-layout">
+
+    <div class="service-loading" *ngIf="loading && !service">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <p class="error-text" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+    <!-- Sin servicio activo -->
+    <div class="empty-state" *ngIf="!loading && !service">
+      <strong>No tienes un servicio en curso</strong>
+      <span>Cuando aceptes una solicitud, aquí verás el paso a paso del recorrido.</span>
+      <ion-button fill="outline" class="btn-empty" routerDirection="back" (click)="goHome()">
+        Volver al inicio
+      </ion-button>
+    </div>
+
+    <ng-container *ngIf="service as request">
+
+      <!-- Estado actual -->
+      <section class="service-card">
+        <p class="eyebrow">{{ labels[request.status] }}</p>
+        <h1>{{ statusHeadline(request.status) }}</h1>
+
+        <div class="service-meta">
+          <div class="service-meta__row">
+            <ion-icon name="navigate-outline"></ion-icon>
+            <div>
+              <small>Punto de encuentro</small>
+              <strong>{{ request.meetingPoint }}</strong>
+            </div>
+          </div>
+          <div class="service-meta__row" *ngIf="request.notes">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <div>
+              <small>Notas del turista</small>
+              <strong>{{ request.notes }}</strong>
+            </div>
+          </div>
+          <div class="service-meta__chips">
+            <span>{{ request.city }}</span>
+            <span *ngIf="request.estimatedDurationHours">{{ request.estimatedDurationHours }} h</span>
+            <span class="is-price">{{ request.estimatedPrice | currency: 'COP':'symbol-narrow':'1.0-0' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Accion principal -->
+      <ng-container *ngIf="primaryAction() as action">
+        <p class="action-hint">{{ action.hint }}</p>
+        <ion-button
+          expand="block"
+          class="btn-primary"
+          (click)="runPrimary()"
+          [disabled]="actionLoading !== ''"
+        >
+          <ion-spinner *ngIf="actionLoading === action.id" name="crescent"></ion-spinner>
+          <span *ngIf="actionLoading !== action.id">{{ action.label }}</span>
+        </ion-button>
+      </ng-container>
+
+      <!-- Cancelacion con motivo -->
+      <ng-container *ngIf="canCancel()">
+        <ion-button
+          expand="block"
+          fill="clear"
+          class="btn-cancel-link"
+          *ngIf="!cancelOpen"
+          (click)="cancelOpen = true"
+          [disabled]="actionLoading !== ''"
+        >
+          Cancelar servicio
+        </ion-button>
+
+        <section class="cancel-form" *ngIf="cancelOpen">
+          <ion-textarea
+            class="cancel-form__input"
+            [(ngModel)]="cancelReason"
+            name="cancelReason"
+            placeholder="Motivo de la cancelación (lo verá el turista)"
+            [autoGrow]="true"
+            rows="2"
+          ></ion-textarea>
+          <div class="cancel-form__actions">
+            <ion-button fill="clear" size="small" (click)="cancelOpen = false" [disabled]="actionLoading !== ''">
+              Volver
+            </ion-button>
+            <ion-button color="danger" size="small" (click)="confirmCancel()" [disabled]="actionLoading !== ''">
+              <ion-spinner *ngIf="actionLoading === 'cancel'" name="crescent"></ion-spinner>
+              <span *ngIf="actionLoading !== 'cancel'">Confirmar cancelación</span>
+            </ion-button>
+          </div>
+        </section>
+      </ng-container>
+
+      <!-- Cierre -->
+      <section class="service-card service-card--final" *ngIf="request.status === 'completed'">
+        <ion-icon name="checkmark-circle"></ion-icon>
+        <h2>Servicio completado</h2>
+        <p>
+          Total del servicio:
+          <strong>{{ request.estimatedPrice | currency: 'COP':'symbol-narrow':'1.0-0' }}</strong>
+        </p>
+        <ion-button expand="block" fill="outline" (click)="goHome()">Volver al inicio</ion-button>
+      </section>
+
+      <p class="live-note" *ngIf="primaryAction()">
+        <ion-icon name="flash-outline"></ion-icon>
+        Tu ubicación se comparte con el turista mientras el servicio está activo.
+      </p>
+
+    </ng-container>
+
+  </div>
+</ion-content>

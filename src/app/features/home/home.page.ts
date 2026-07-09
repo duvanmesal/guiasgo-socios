@@ -14,9 +14,17 @@ import {
 
 import { REQUIRED_DOCUMENTS, VERIFICATION_STATUS_LABELS } from '../../core/constants/catalog.constants';
 import { GuideProfileStore } from '../../core/facades/guide-profile.store';
-import { GuideCertification } from '../../core/models/domain.models';
+import { GuideCertification, ServiceRequest, ServiceStatus } from '../../core/models/domain.models';
 import { GuideCertificationsApiService } from '../../core/services/guide-certifications-api.service';
+import { ServicesApiService } from '../../core/services/services-api.service';
 import { SessionService } from '../../core/services/session.service';
+
+const ACTIVE_STATUSES: ServiceStatus[] = [
+  'accepted',
+  'guide_on_way',
+  'meeting_point',
+  'in_progress',
+];
 import { AppTabBarComponent } from '../../shared/components/app-tab-bar/app-tab-bar.component';
 
 @Component({
@@ -41,10 +49,12 @@ export class HomePage {
   readonly store = inject(GuideProfileStore);
 
   documents: GuideCertification[] = [];
+  activeService: ServiceRequest | null = null;
   loading = false;
   errorMessage = '';
 
   private readonly certificationsApi = inject(GuideCertificationsApiService);
+  private readonly servicesApi = inject(ServicesApiService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
 
@@ -102,6 +112,14 @@ export class HomePage {
 
     this.certificationsApi.listMyCertifications().subscribe({
       next: (documents) => (this.documents = documents),
+      error: () => undefined,
+    });
+
+    this.servicesApi.listMine(undefined, 1, 50).subscribe({
+      next: (response) => {
+        this.activeService =
+          response.items.find((item) => ACTIVE_STATUSES.includes(item.status)) ?? null;
+      },
       error: () => undefined,
     });
   }
