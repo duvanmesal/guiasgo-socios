@@ -126,6 +126,20 @@ export interface ServiceRequest {
   candidateCount?: number;
   offeredCount?: number;
   currentRank?: number | null;
+  /* Llegada verificada (GPS + PIN). El PIN solo lo ve el turista. */
+  meetingLatitude?: number | null;
+  meetingLongitude?: number | null;
+  arrivalVerifiedAt?: string | null;
+  arrivalVerificationMethod?: string | null;
+  arrivalDistanceMeters?: number | null;
   createdAt?: string;
   updatedAt?: string;
+}
+
+/** Datos que el socio envia para verificar su llegada al punto. */
+export interface VerifyArrivalPayload {
+  code: string;
+  latitude?: number;
+  longitude?: number;
+  accuracy?: number;
 }

@@ -70,6 +70,7 @@
   &.is-critical {
     background: rgba(220, 38, 38, 0.08);
     color: var(--ion-color-danger);
+    animation: gg-pulse 1s ease-in-out infinite;
   }
 }
 

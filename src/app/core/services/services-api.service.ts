@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_BASE_URL } from '../config/app-config';
-import { ServiceRequest, ServiceStatus } from '../models/domain.models';
+import { ServiceRequest, ServiceStatus, VerifyArrivalPayload } from '../models/domain.models';
 
 export interface PaginatedResponse<T> {
   items: T[];
@@ -52,8 +52,9 @@ export class ServicesApiService {
     return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/on-way`, {});
   }
 
-  markMeetingPoint(id: string): Observable<ServiceRequest> {
-    return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/meeting-point`, {});
+  /** Llegada verificada (PIN del turista + GPS): pasa a meeting_point. */
+  verifyArrival(id: string, payload: VerifyArrivalPayload): Observable<ServiceRequest> {
+    return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/verify-arrival`, payload);
   }
 
   start(id: string): Observable<ServiceRequest> {

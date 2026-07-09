@@ -1,5 +1,6 @@
-import { CurrencyPipe, NgIf } from '@angular/common';
-import { Component, inject, OnDestroy } from '@angular/core';
+import { CurrencyPipe, DecimalPipe, NgIf } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, NgZone, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
@@ -28,6 +29,13 @@ interface PrimaryAction {
   hint: string;
 }
 
+/** Lectura puntual del GPS del socio para la verificacion de llegada. */
+interface GpsSample {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+}
+
 /** Estados en los que el guia opera el servicio y publica su ubicacion. */
 const ACTIVE_STATUSES: ServiceStatus[] = [
   'accepted',
@@ -47,6 +55,7 @@ const ACTIVE_STATUSES: ServiceStatus[] = [
   styleUrls: ['./active-service.page.scss'],
   imports: [
     CurrencyPipe,
+    DecimalPipe,
     FormsModule,
     IonBackButton,
     IonButton,
@@ -71,10 +80,23 @@ export class ActiveServicePage implements OnDestroy {
   cancelOpen = false;
   cancelReason = '';
 
+  /* Verificacion de llegada: PIN del turista + GPS del socio. */
+  arrivalOpen = false;
+  arrivalCode = '';
+  arrivalError = '';
+  verifying = false;
+  gps: GpsSample | null = null;
+  gpsLoading = false;
+  gpsError = '';
+
+  /** Reproduce la transicion de la tarjeta al cambiar de estado. */
+  stateAnim = true;
+
   private readonly servicesApi = inject(ServicesApiService);
   private readonly realtime = inject(RealtimeService);
   private readonly liveLocation = inject(GuideLiveLocationService);
   private readonly router = inject(Router);
+  private readonly zone = inject(NgZone);
 
   private pollTimer?: ReturnType<typeof setInterval>;
   private realtimeSub?: Subscription;
@@ -127,14 +149,14 @@ export class ActiveServicePage implements OnDestroy {
         hint: 'Avisale al turista que ya saliste hacia el punto de encuentro.',
       },
       guide_on_way: {
-        id: 'meeting-point',
+        id: 'verify-arrival',
         label: 'Llegué al punto',
-        hint: 'Marca tu llegada al punto de encuentro.',
+        hint: 'Para iniciar el recorrido primero verifica tu llegada con tu GPS y el PIN que tiene el turista.',
       },
       meeting_point: {
         id: 'start',
         label: 'Iniciar recorrido',
-        hint: 'Con el turista contigo, inicia el servicio.',
+        hint: 'Llegada verificada. Con el turista contigo, inicia el servicio.',
       },
       in_progress: {
         id: 'complete',
@@ -154,14 +176,125 @@ export class ActiveServicePage implements OnDestroy {
       return;
     }
 
+    // "Llegue al punto" ya no es directo: abre el paso de verificacion.
+    if (action.id === 'verify-arrival') {
+      this.openArrival();
+      return;
+    }
+
     const calls: Record<string, () => Observable<ServiceRequest>> = {
       'on-way': () => this.servicesApi.markOnWay(service.id),
-      'meeting-point': () => this.servicesApi.markMeetingPoint(service.id),
       start: () => this.servicesApi.start(service.id),
       complete: () => this.servicesApi.complete(service.id),
     };
 
     this.runAction(action.id, calls[action.id]);
+  }
+
+  /* ─── Verificacion de llegada (GPS + PIN) ─── */
+
+  openArrival(): void {
+    this.arrivalOpen = true;
+    this.arrivalError = '';
+    this.arrivalCode = '';
+    this.captureGps();
+  }
+
+  closeArrival(): void {
+    this.arrivalOpen = false;
+    this.arrivalError = '';
+    this.verifying = false;
+  }
+
+  /** Lectura puntual del GPS con reintento manual si la senal es mala. */
+  captureGps(): void {
+    this.gpsError = '';
+
+    if (!navigator.geolocation) {
+      this.gps = null;
+      this.gpsError = 'Este dispositivo no permite leer tu ubicación.';
+      return;
+    }
+
+    this.gpsLoading = true;
+
+    navigator.geolocation.getCurrentPosition(
+      (position) =>
+        this.zone.run(() => {
+          this.gpsLoading = false;
+          this.gps = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: Math.round(position.coords.accuracy ?? 0),
+          };
+        }),
+      () =>
+        this.zone.run(() => {
+          this.gpsLoading = false;
+          this.gps = null;
+          this.gpsError = 'No pudimos leer tu ubicación. Activa el GPS y reintenta.';
+        }),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    );
+  }
+
+  /** Distancia aproximada (m) del socio al punto de encuentro. */
+  distanceToMeeting(): number | null {
+    const service = this.service;
+
+    if (
+      !this.gps ||
+      !service ||
+      service.meetingLatitude === null ||
+      service.meetingLatitude === undefined ||
+      service.meetingLongitude === null ||
+      service.meetingLongitude === undefined
+    ) {
+      return null;
+    }
+
+    return this.distanceMeters(
+      this.gps.latitude,
+      this.gps.longitude,
+      service.meetingLatitude,
+      service.meetingLongitude,
+    );
+  }
+
+  confirmArrival(): void {
+    const service = this.service;
+
+    if (!service || this.verifying) {
+      return;
+    }
+
+    if (!/^\d{4}$/.test(this.arrivalCode)) {
+      this.arrivalError = 'El PIN tiene 4 dígitos. Pídeselo al turista.';
+      return;
+    }
+
+    this.verifying = true;
+    this.arrivalError = '';
+
+    this.servicesApi
+      .verifyArrival(service.id, {
+        code: this.arrivalCode,
+        latitude: this.gps?.latitude,
+        longitude: this.gps?.longitude,
+        accuracy: this.gps?.accuracy,
+      })
+      .subscribe({
+        next: (updated) => {
+          this.verifying = false;
+          this.arrivalOpen = false;
+          this.arrivalCode = '';
+          this.setService(updated);
+        },
+        error: (error: unknown) => {
+          this.verifying = false;
+          this.arrivalError = this.arrivalErrorMessage(error);
+        },
+      });
   }
 
   canCancel(): boolean {
@@ -201,13 +334,64 @@ export class ActiveServicePage implements OnDestroy {
   }
 
   private setService(service: ServiceRequest | null): void {
+    const statusChanged = !!service && service.status !== this.service?.status;
     this.service = service;
 
     if (service) {
       this.ensureJoined(service.id);
     }
 
+    if (statusChanged) {
+      this.replayStateAnim();
+    }
+
     this.syncTracking();
+  }
+
+  /** Traduce los errores del backend a mensajes accionables para el socio. */
+  private arrivalErrorMessage(error: unknown): string {
+    const message =
+      error instanceof HttpErrorResponse ? String(error.error?.message ?? '') : '';
+
+    if (message.includes('Invalid arrival code')) {
+      return 'El PIN no coincide. Pídele al turista el código que ve en su app y reintenta.';
+    }
+
+    if (message.includes('too far')) {
+      return 'Aún estás lejos del punto de encuentro. Acércate más y reintenta.';
+    }
+
+    if (message.includes('accuracy')) {
+      return 'Tu señal GPS está imprecisa. Muévete a un lugar abierto, actualiza el GPS y reintenta.';
+    }
+
+    if (message.includes('location is required')) {
+      return 'Necesitamos tu ubicación para verificar la llegada. Activa el GPS y reintenta.';
+    }
+
+    if (message.includes('guide_on_way')) {
+      return 'La llegada solo se verifica mientras vas en camino.';
+    }
+
+    return 'No pudimos verificar tu llegada. Reintenta en unos segundos.';
+  }
+
+  /** Quita y repone la clase de animacion para que el cambio de estado se vea. */
+  private replayStateAnim(): void {
+    this.stateAnim = false;
+    setTimeout(() => (this.stateAnim = true), 20);
+  }
+
+  private distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+    const earthRadiusM = 6371000;
+    const toRad = (value: number) => (value * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+
+    return Math.round(earthRadiusM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
   private runAction(action: string, callback: () => Observable<ServiceRequest>): void {
@@ -223,8 +407,7 @@ export class ActiveServicePage implements OnDestroy {
         this.actionLoading = '';
         this.cancelOpen = false;
         this.cancelReason = '';
-        this.service = service;
-        this.syncTracking();
+        this.setService(service);
       },
       error: () => {
         this.actionLoading = '';
@@ -251,8 +434,7 @@ export class ActiveServicePage implements OnDestroy {
 
     this.realtimeSub = this.realtime.serviceUpdated$.subscribe((service) => {
       if (this.service && service.id === this.service.id) {
-        this.service = service;
-        this.syncTracking();
+        this.setService(service);
       }
     });
   }

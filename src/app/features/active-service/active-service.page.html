@@ -28,9 +28,14 @@
     <ng-container *ngIf="service as request">
 
       <!-- Estado actual -->
-      <section class="service-card">
+      <section class="service-card" [class.state-swap]="stateAnim">
         <p class="eyebrow">{{ labels[request.status] }}</p>
         <h1>{{ statusHeadline(request.status) }}</h1>
+
+        <p class="verified-chip" *ngIf="request.arrivalVerifiedAt">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+          Llegada verificada
+        </p>
 
         <div class="service-meta">
           <div class="service-meta__row">
@@ -55,8 +60,67 @@
         </div>
       </section>
 
+      <!-- Verificacion de llegada: GPS + PIN del turista -->
+      <section class="arrival-card" *ngIf="arrivalOpen && request.status === 'guide_on_way'">
+        <strong class="arrival-card__title">Verifica tu llegada</strong>
+        <p class="arrival-card__copy">
+          El turista tiene un PIN de 4 dígitos en su app. Pídeselo en persona
+          para confirmar que están juntos en el punto.
+        </p>
+
+        <div class="arrival-gps">
+          <span class="arrival-gps__chip" [class.is-ok]="gps && !gpsLoading">
+            <ion-spinner *ngIf="gpsLoading" name="crescent"></ion-spinner>
+            <ion-icon *ngIf="!gpsLoading" name="navigate-outline"></ion-icon>
+            <ng-container *ngIf="gpsLoading">Leyendo GPS…</ng-container>
+            <ng-container *ngIf="!gpsLoading && gps">Precisión ±{{ gps.accuracy | number: '1.0-0' }} m</ng-container>
+            <ng-container *ngIf="!gpsLoading && !gps">Sin señal GPS</ng-container>
+          </span>
+          <span class="arrival-gps__chip" *ngIf="distanceToMeeting() !== null">
+            <ion-icon name="location-outline"></ion-icon>
+            ≈ {{ distanceToMeeting() | number: '1.0-0' }} m del punto
+          </span>
+          <ion-button
+            fill="clear"
+            size="small"
+            class="arrival-gps__retry"
+            (click)="captureGps()"
+            [disabled]="gpsLoading"
+          >
+            <ion-icon slot="start" name="refresh-outline"></ion-icon>
+            Actualizar
+          </ion-button>
+        </div>
+        <p class="arrival-error" *ngIf="gpsError">{{ gpsError }}</p>
+
+        <label class="arrival-pin">
+          <span>PIN del turista</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="4"
+            placeholder="····"
+            [(ngModel)]="arrivalCode"
+            name="arrivalCode"
+            [disabled]="verifying"
+          />
+        </label>
+        <p class="arrival-error" role="alert" *ngIf="arrivalError">{{ arrivalError }}</p>
+
+        <div class="arrival-actions">
+          <ion-button fill="clear" size="small" (click)="closeArrival()" [disabled]="verifying">
+            Volver
+          </ion-button>
+          <ion-button class="btn-verify" (click)="confirmArrival()" [disabled]="verifying || arrivalCode.length !== 4">
+            <ion-spinner *ngIf="verifying" name="crescent"></ion-spinner>
+            <span *ngIf="!verifying">Verificar llegada</span>
+          </ion-button>
+        </div>
+      </section>
+
       <!-- Accion principal -->
-      <ng-container *ngIf="primaryAction() as action">
+      <ng-container *ngIf="!arrivalOpen && primaryAction() as action">
         <p class="action-hint">{{ action.hint }}</p>
         <ion-button
           expand="block"
