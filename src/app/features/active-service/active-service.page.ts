@@ -1,6 +1,6 @@
 import { CurrencyPipe, DecimalPipe, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, NgZone, OnDestroy } from '@angular/core';
+import { Component, effect, inject, NgZone, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
@@ -20,8 +20,14 @@ import {
 import { SERVICE_STATUS_LABELS } from '../../core/constants/catalog.constants';
 import { ServiceRequest, ServiceStatus } from '../../core/models/domain.models';
 import { GuideLiveLocationService } from '../../core/services/guide-live-location.service';
+import { MapRoutingService } from '../../core/services/map-routing.service';
 import { RealtimeService } from '../../core/services/realtime.service';
 import { ServicesApiService } from '../../core/services/services-api.service';
+import {
+  MapCanvasComponent,
+  MapLatLng,
+  MapMarker,
+} from '../../shared/components/map-canvas/map-canvas.component';
 
 interface PrimaryAction {
   id: string;
@@ -67,6 +73,7 @@ const ACTIVE_STATUSES: ServiceStatus[] = [
     IonTextarea,
     IonTitle,
     IonToolbar,
+    MapCanvasComponent,
     NgIf,
   ],
 })
@@ -92,15 +99,39 @@ export class ActiveServicePage implements OnDestroy {
   /** Reproduce la transicion de la tarjeta al cambiar de estado. */
   stateAnim = true;
 
+  /* Mapa operativo: mi posicion, punto de encuentro y ruta estimada. */
+  mapMarkers: MapMarker[] = [];
+  mapRoute: MapLatLng[] | null = null;
+  mapMeeting: MapLatLng | null = null;
+  mapCenter: MapLatLng | null = null;
+  /** Distancia (km) y ETA (min) de la ruta estimada hacia el punto. */
+  routeDistanceKm: number | null = null;
+  routeEtaMin: number | null = null;
+
   private readonly servicesApi = inject(ServicesApiService);
   private readonly realtime = inject(RealtimeService);
   private readonly liveLocation = inject(GuideLiveLocationService);
+  private readonly routing = inject(MapRoutingService);
   private readonly router = inject(Router);
   private readonly zone = inject(NgZone);
 
   private pollTimer?: ReturnType<typeof setInterval>;
   private realtimeSub?: Subscription;
   private joinedServiceId?: string;
+  /** Origen de la ultima ruta calculada: evita pedir OSRM en cada lectura GPS. */
+  private lastRouteOrigin: MapLatLng | null = null;
+  private buildingRoute = false;
+
+  constructor() {
+    // El GPS en vivo mueve el marcador y recalcula la ruta cuando avanza.
+    effect(() => {
+      const position = this.liveLocation.position();
+
+      if (position && this.service) {
+        this.updateOperationalMap();
+      }
+    });
+  }
 
   ionViewWillEnter(): void {
     this.load();
@@ -318,6 +349,59 @@ export class ActiveServicePage implements OnDestroy {
     );
   }
 
+  /* ─── Mapa operativo ─── */
+
+  /** El mapa aparece cuando hay algo que dibujar: mi GPS o el punto. */
+  showMap(service: ServiceRequest): boolean {
+    return (
+      ACTIVE_STATUSES.includes(service.status) &&
+      (this.hasMeetingCoords(service) || this.liveLocation.position() !== null)
+    );
+  }
+
+  /** La navegacion externa aplica mientras me dirijo al punto. */
+  canNavigate(service: ServiceRequest): boolean {
+    return (
+      this.hasMeetingCoords(service) &&
+      (service.status === 'accepted' || service.status === 'guide_on_way')
+    );
+  }
+
+  /** Distancia legible de la ruta: metros cortos o km con decimal. */
+  distanceLabel(): string | null {
+    if (this.routeDistanceKm === null) {
+      return null;
+    }
+
+    const meters = this.routeDistanceKm * 1000;
+
+    return meters < 1000
+      ? `${Math.round(meters)} m`
+      : `${this.routeDistanceKm.toFixed(1)} km`;
+  }
+
+  openGoogleMaps(): void {
+    const target = this.meetingLatLng(this.service);
+
+    if (target) {
+      window.open(
+        `https://www.google.com/maps/dir/?api=1&destination=${target.lat},${target.lng}&travelmode=driving`,
+        '_blank',
+      );
+    }
+  }
+
+  openWaze(): void {
+    const target = this.meetingLatLng(this.service);
+
+    if (target) {
+      window.open(
+        `https://waze.com/ul?ll=${target.lat},${target.lng}&navigate=yes`,
+        '_blank',
+      );
+    }
+  }
+
   statusHeadline(status: ServiceStatus): string {
     const copy: Partial<Record<ServiceStatus, string>> = {
       accepted: 'Aceptaste el servicio',
@@ -346,6 +430,88 @@ export class ActiveServicePage implements OnDestroy {
     }
 
     this.syncTracking();
+    this.updateOperationalMap();
+  }
+
+  /**
+   * Redibuja el mapa operativo: mi posicion (marcador con pulso), el punto
+   * de encuentro y la ruta estimada con distancia/ETA mientras me dirijo
+   * al punto. La ruta solo se recalcula si me movi lo suficiente.
+   */
+  private updateOperationalMap(): void {
+    const service = this.service;
+    const position = this.liveLocation.position();
+
+    if (!service || !ACTIVE_STATUSES.includes(service.status)) {
+      this.mapMarkers = [];
+      this.mapRoute = null;
+      this.mapMeeting = null;
+      this.routeDistanceKm = null;
+      this.routeEtaMin = null;
+      this.lastRouteOrigin = null;
+      return;
+    }
+
+    const meeting = this.meetingLatLng(service);
+    this.mapMeeting = meeting;
+
+    const origin: MapLatLng | null = position
+      ? { lat: position.latitude, lng: position.longitude }
+      : null;
+
+    this.mapMarkers = origin ? [{ ...origin, kind: 'active' }] : [];
+    this.mapCenter = origin ?? meeting;
+
+    // La ruta y el ETA solo importan mientras me dirijo al punto.
+    const heading = service.status === 'accepted' || service.status === 'guide_on_way';
+
+    if (!heading || !origin || !meeting) {
+      this.mapRoute = null;
+      this.routeDistanceKm = null;
+      this.routeEtaMin = null;
+      this.lastRouteOrigin = null;
+      return;
+    }
+
+    const movedMeters = this.lastRouteOrigin
+      ? this.distanceMeters(origin.lat, origin.lng, this.lastRouteOrigin.lat, this.lastRouteOrigin.lng)
+      : Number.POSITIVE_INFINITY;
+
+    if (movedMeters < 60 || this.buildingRoute) {
+      return;
+    }
+
+    this.buildingRoute = true;
+    this.lastRouteOrigin = origin;
+
+    void this.routing
+      .buildRouteToPoint(origin, meeting)
+      .then((route) =>
+        this.zone.run(() => {
+          this.mapRoute = route.points;
+          this.routeDistanceKm = route.distanceKm;
+          this.routeEtaMin = Math.max(1, Math.round(route.durationMin));
+        }),
+      )
+      .finally(() => (this.buildingRoute = false));
+  }
+
+  private hasMeetingCoords(service: ServiceRequest): boolean {
+    return this.meetingLatLng(service) !== null;
+  }
+
+  private meetingLatLng(service: ServiceRequest | null): MapLatLng | null {
+    if (
+      !service ||
+      service.meetingLatitude === null ||
+      service.meetingLatitude === undefined ||
+      service.meetingLongitude === null ||
+      service.meetingLongitude === undefined
+    ) {
+      return null;
+    }
+
+    return { lat: service.meetingLatitude, lng: service.meetingLongitude };
   }
 
   /** Traduce los errores del backend a mensajes accionables para el socio. */

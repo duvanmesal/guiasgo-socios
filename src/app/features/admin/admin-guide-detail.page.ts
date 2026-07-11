@@ -24,6 +24,7 @@ import {
 } from '../../core/constants/catalog.constants';
 import { GuideCertification, GuideProfile } from '../../core/models/domain.models';
 import { AdminApiService, ReviewHistoryEntry } from '../../core/services/admin-api.service';
+import { SessionService } from '../../core/services/session.service';
 
 /**
  * Detalle de un socio para revision: perfil, documentos obligatorios y
@@ -81,6 +82,7 @@ export class AdminGuideDetailPage {
   viewingId = '';
 
   private readonly adminApi = inject(AdminApiService);
+  private readonly session = inject(SessionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -142,6 +144,10 @@ export class AdminGuideDetailPage {
     return this.missingRequired().length === 0;
   }
 
+  canDecideProfile(): boolean {
+    return this.session.activeRole() === 'admin';
+  }
+
   approveDocument(doc: GuideCertification): void {
     this.runDocumentAction(doc.id, () => this.adminApi.reviewDocument(doc.id, 'approved'));
   }
@@ -169,7 +175,7 @@ export class AdminGuideDetailPage {
   }
 
   updateProfile(status: 'approved' | 'rejected'): void {
-    if (!this.guide || this.profileAction) {
+    if (!this.guide || this.profileAction || !this.canDecideProfile()) {
       return;
     }
 

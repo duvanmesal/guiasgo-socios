@@ -3,6 +3,7 @@
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
@@ -327,4 +328,53 @@ ion-item ion-text {
   color: var(--ion-color-danger);
   font-size: 12px;
   font-weight: 500;
+}
+
+/* ─── MapLibre (mapa operativo) ─── */
+
+/* Los marcadores se crean en JS fuera del scope del componente,
+   por eso su estilo vive aqui (global). */
+.meeting-pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--c-accent, #d97706);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(9, 9, 11, 0.25);
+  transform: rotate(-45deg);
+}
+
+/* El socio en vivo: punto ambar con anillo que late mientras opera. */
+.guide-live-pin {
+  position: relative;
+  width: 22px;
+  height: 22px;
+
+  &__ping {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(217, 119, 6, 0.35);
+    animation: guide-live-ping 1.8s ease-out infinite;
+  }
+
+  &__dot {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: #d97706;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(9, 9, 11, 0.3);
+  }
+}
+
+@keyframes guide-live-ping {
+  0%   { transform: scale(0.7); opacity: 0.9; }
+  70%  { transform: scale(2); opacity: 0; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 9px;
+  opacity: 0.5;
 }

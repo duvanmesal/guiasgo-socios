@@ -60,6 +60,42 @@
         </div>
       </section>
 
+      <!-- Mapa operativo: mi posicion, punto de encuentro y ruta estimada -->
+      <section class="op-map" *ngIf="showMap(request)">
+        <div class="op-map__canvas">
+          <app-map-canvas
+            [center]="mapCenter"
+            [zoom]="14"
+            [markers]="mapMarkers"
+            [route]="mapRoute"
+            [meetingPoint]="mapMeeting"
+            [autoFit]="true"
+          ></app-map-canvas>
+        </div>
+
+        <div class="op-map__meta" *ngIf="distanceLabel()">
+          <span class="op-map__chip">
+            <ion-icon name="navigate-outline"></ion-icon>
+            {{ distanceLabel() }} al punto
+          </span>
+          <span class="op-map__chip" *ngIf="routeEtaMin !== null">
+            <ion-icon name="time-outline"></ion-icon>
+            Llegas en ≈ {{ routeEtaMin }} min
+          </span>
+        </div>
+
+        <div class="op-map__nav" *ngIf="canNavigate(request)">
+          <button type="button" class="op-map__nav-btn" (click)="openGoogleMaps()">
+            <ion-icon name="open-outline"></ion-icon>
+            Google Maps
+          </button>
+          <button type="button" class="op-map__nav-btn" (click)="openWaze()">
+            <ion-icon name="open-outline"></ion-icon>
+            Waze
+          </button>
+        </div>
+      </section>
+
       <!-- Verificacion de llegada: GPS + PIN del turista -->
       <section class="arrival-card" *ngIf="arrivalOpen && request.status === 'guide_on_way'">
         <strong class="arrival-card__title">Verifica tu llegada</strong>

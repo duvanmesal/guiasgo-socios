@@ -195,7 +195,11 @@
           {{ profileError }}
         </ion-text>
 
-        <div class="decision-actions">
+        <p class="empty-hint" *ngIf="!canDecideProfile()">
+          Puedes revisar documentos; la decisión final del perfil la realiza un administrador.
+        </p>
+
+        <div class="decision-actions" *ngIf="canDecideProfile()">
           <ion-button
             fill="outline"
             color="danger"

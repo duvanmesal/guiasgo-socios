@@ -1,9 +1,17 @@
-import { inject, Injectable, NgZone } from '@angular/core';
+import { inject, Injectable, NgZone, signal } from '@angular/core';
 
 import { LocationsApiService } from './locations-api.service';
 
 /** Milisegundos minimos entre publicaciones (evita saturar la API). */
 const PUBLISH_THROTTLE_MS = 5000;
+
+/** Ultima lectura local del GPS del socio (para el mapa operativo). */
+export interface LivePosition {
+  latitude: number;
+  longitude: number;
+  accuracy: number | null;
+  recordedAt: number;
+}
 
 /**
  * Publica la posicion GPS real del guia mientras hay un servicio activo
@@ -12,6 +20,9 @@ const PUBLISH_THROTTLE_MS = 5000;
  */
 @Injectable({ providedIn: 'root' })
 export class GuideLiveLocationService {
+  /** Posicion local en vivo: se actualiza en cada lectura, sin throttle. */
+  readonly position = signal<LivePosition | null>(null);
+
   private watchId: number | null = null;
   private lastPublishAt = 0;
 
@@ -38,6 +49,15 @@ export class GuideLiveLocationService {
   }
 
   private publish(position: GeolocationPosition): void {
+    this.zone.run(() =>
+      this.position.set({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracy: position.coords.accuracy ?? null,
+        recordedAt: Date.now(),
+      }),
+    );
+
     const now = Date.now();
 
     if (now - this.lastPublishAt < PUBLISH_THROTTLE_MS) {

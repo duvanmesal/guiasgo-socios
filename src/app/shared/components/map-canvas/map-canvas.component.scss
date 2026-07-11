@@ -1,0 +1,12 @@
+.map-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.map-canvas__host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

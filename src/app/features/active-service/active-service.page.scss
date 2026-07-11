@@ -24,6 +24,74 @@
   --color: var(--c-text-1);
 }
 
+/* ─── Mapa operativo ─── */
+
+.op-map {
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.op-map__canvas {
+  position: relative;
+  height: 240px;
+}
+
+.op-map__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 0;
+}
+
+.op-map__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+  color: var(--c-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  ion-icon {
+    font-size: 13px;
+    color: var(--c-accent);
+  }
+}
+
+.op-map__nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.op-map__nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  color: var(--c-text-1);
+  font-family: var(--ion-font-family);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+
+  ion-icon { font-size: 15px; color: var(--c-text-3); }
+
+  &:active { transform: scale(0.98); }
+}
+
 /* ─── Tarjeta de estado ─── */
 
 .service-card {
