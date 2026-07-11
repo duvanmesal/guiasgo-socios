@@ -77,6 +77,12 @@ export const routes: Routes = [
       import('./features/admin/admin-guide-detail.page').then((m) => m.AdminGuideDetailPage),
   },
   {
+    path: 'notifications',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/notifications/notifications.page').then((m) => m.NotificationsPage),
+  },
+  {
     path: 'admin/experiences',
     canActivate: [authGuard, adminGuard],
     loadComponent: () =>

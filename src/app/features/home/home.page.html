@@ -1,6 +1,19 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Inicio</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        fill="clear"
+        class="btn-bell"
+        routerLink="/notifications"
+        aria-label="Notificaciones"
+      >
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        <span class="btn-bell__badge" *ngIf="notifications.unreadCount() > 0">
+          {{ notifications.unreadCount() > 9 ? '9+' : notifications.unreadCount() }}
+        </span>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 

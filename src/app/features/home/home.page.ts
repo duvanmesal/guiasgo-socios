@@ -3,6 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
+  IonButton,
+  IonButtons,
   IonContent,
   IonFooter,
   IonHeader,
@@ -16,6 +18,7 @@ import { REQUIRED_DOCUMENTS, VERIFICATION_STATUS_LABELS } from '../../core/const
 import { GuideProfileStore } from '../../core/facades/guide-profile.store';
 import { GuideCertification, ServiceRequest, ServiceStatus } from '../../core/models/domain.models';
 import { GuideCertificationsApiService } from '../../core/services/guide-certifications-api.service';
+import { NotificationsService } from '../../core/services/notifications.service';
 import { ServicesApiService } from '../../core/services/services-api.service';
 import { SessionService } from '../../core/services/session.service';
 
@@ -33,6 +36,8 @@ import { AppTabBarComponent } from '../../shared/components/app-tab-bar/app-tab-
   styleUrls: ['./home.page.scss'],
   imports: [
     AppTabBarComponent,
+    IonButton,
+    IonButtons,
     IonContent,
     IonFooter,
     IonHeader,
@@ -47,6 +52,7 @@ import { AppTabBarComponent } from '../../shared/components/app-tab-bar/app-tab-
 export class HomePage {
   readonly verificationLabels = VERIFICATION_STATUS_LABELS;
   readonly store = inject(GuideProfileStore);
+  readonly notifications = inject(NotificationsService);
 
   documents: GuideCertification[] = [];
   activeService: ServiceRequest | null = null;
@@ -87,6 +93,10 @@ export class HomePage {
 
   ionViewWillEnter(): void {
     this.load();
+
+    // Badge de notificaciones: sincroniza el contador y lo engancha al socket.
+    this.notifications.bind();
+    this.notifications.list().subscribe({ error: () => undefined });
   }
 
   load(): void {

@@ -1,0 +1,53 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Notificaciones</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        fill="clear"
+        size="small"
+        class="btn-mark-all"
+        *ngIf="hasUnread()"
+        (click)="markAll()"
+        [disabled]="clearing"
+      >
+        Marcar todas
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="content-section notif-layout">
+
+    <div class="notif-loading" *ngIf="loading && !items.length">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <p class="notif-error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="empty-state" *ngIf="!loading && !errorMessage && items.length === 0">
+      <strong>Sin notificaciones</strong>
+      <span>Aquí verás solicitudes nuevas, mensajes y decisiones de tus documentos.</span>
+    </div>
+
+    <button
+      type="button"
+      class="notif-card"
+      *ngFor="let item of items"
+      [class.is-unread]="!item.readAt"
+      (click)="open(item)"
+    >
+      <span class="notif-card__dot" aria-hidden="true"></span>
+      <span class="notif-card__text">
+        <strong>{{ item.title }}</strong>
+        <small>{{ item.body }}</small>
+        <small class="notif-card__time">{{ item.createdAt | date: 'd MMM, h:mm a' }}</small>
+      </span>
+      <ion-icon name="chevron-forward" *ngIf="item.deepLink"></ion-icon>
+    </button>
+
+  </div>
+</ion-content>

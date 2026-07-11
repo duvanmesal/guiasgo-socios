@@ -22,12 +22,15 @@ export class RealtimeService {
   private readonly takenSubject = new Subject<{ serviceId: string }>();
   private readonly serviceUpdatedSubject = new Subject<ServiceRequest>();
   private readonly messageSubject = new Subject<ServiceMessage>();
+  private readonly notificationSubject = new Subject<unknown>();
 
   readonly offered$ = this.offeredSubject.asObservable();
   readonly taken$ = this.takenSubject.asObservable();
   readonly serviceUpdated$ = this.serviceUpdatedSubject.asObservable();
   /** Mensajes rapidos del servicio activo. */
   readonly message$ = this.messageSubject.asObservable();
+  /** Notificaciones in-app (badge del centro de notificaciones). */
+  readonly notification$ = this.notificationSubject.asObservable();
 
   connect(token: string): void {
     if (!token) {
@@ -54,6 +57,9 @@ export class RealtimeService {
     );
     this.socket.on('service:message', (payload: ServiceMessage) =>
       this.messageSubject.next(payload),
+    );
+    this.socket.on('notification:new', (payload: unknown) =>
+      this.notificationSubject.next(payload),
     );
   }
 
