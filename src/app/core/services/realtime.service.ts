@@ -3,7 +3,7 @@ import { Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
 import { environment } from '../../../environments/environment';
-import { ServiceRequest } from '../models/domain.models';
+import { ServiceMessage, ServiceRequest } from '../models/domain.models';
 
 /**
  * Cliente de tiempo real (socket.io). Mantiene una unica conexion autenticada
@@ -21,10 +21,13 @@ export class RealtimeService {
   private readonly offeredSubject = new Subject<ServiceRequest>();
   private readonly takenSubject = new Subject<{ serviceId: string }>();
   private readonly serviceUpdatedSubject = new Subject<ServiceRequest>();
+  private readonly messageSubject = new Subject<ServiceMessage>();
 
   readonly offered$ = this.offeredSubject.asObservable();
   readonly taken$ = this.takenSubject.asObservable();
   readonly serviceUpdated$ = this.serviceUpdatedSubject.asObservable();
+  /** Mensajes rapidos del servicio activo. */
+  readonly message$ = this.messageSubject.asObservable();
 
   connect(token: string): void {
     if (!token) {
@@ -48,6 +51,9 @@ export class RealtimeService {
     );
     this.socket.on('service:updated', (payload: ServiceRequest) =>
       this.serviceUpdatedSubject.next(payload),
+    );
+    this.socket.on('service:message', (payload: ServiceMessage) =>
+      this.messageSubject.next(payload),
     );
   }
 

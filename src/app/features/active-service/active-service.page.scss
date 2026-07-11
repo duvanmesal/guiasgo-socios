@@ -92,6 +92,85 @@
   &:active { transform: scale(0.98); }
 }
 
+/* ─── Mensajes rapidos ─── */
+
+.msg-card {
+  padding: 12px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  background: var(--c-surface);
+
+  .eyebrow { margin-bottom: 8px; }
+}
+
+.msg-feed {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+
+  li {
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+
+    &.is-mine { justify-items: end; }
+
+    small {
+      color: var(--c-text-3);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+  }
+}
+
+.msg-feed__bubble {
+  max-width: 85%;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border-muted, var(--c-border));
+  color: var(--c-text-1);
+  font-size: 13px;
+  line-height: 1.4;
+  animation: gg-fade-up var(--dur-med, 0.28s) var(--ease-out, ease-out) both;
+}
+
+li.is-mine .msg-feed__bubble {
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.3);
+}
+
+.msg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.msg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-surface-2);
+  color: var(--c-text-1);
+  font-family: var(--ion-font-family);
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+
+  ion-spinner { width: 14px; height: 14px; }
+
+  &:active { transform: scale(0.96); }
+  &:disabled { opacity: 0.6; }
+}
+
 /* ─── Ruta de la experiencia ─── */
 
 .route-card {

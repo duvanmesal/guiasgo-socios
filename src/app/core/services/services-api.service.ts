@@ -3,7 +3,12 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_BASE_URL } from '../config/app-config';
-import { ServiceRequest, ServiceStatus, VerifyArrivalPayload } from '../models/domain.models';
+import {
+  ServiceMessage,
+  ServiceRequest,
+  ServiceStatus,
+  VerifyArrivalPayload,
+} from '../models/domain.models';
 
 export interface PaginatedResponse<T> {
   items: T[];
@@ -64,6 +69,16 @@ export class ServicesApiService {
   /** Marca la parada actual de la ruta de la experiencia (in_progress). */
   setCurrentStop(id: string, order: number): Observable<ServiceRequest> {
     return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/current-stop`, { order });
+  }
+
+  /** Historial de mensajes rapidos (leerlos marca los del turista como leidos). */
+  listMessages(id: string): Observable<ServiceMessage[]> {
+    return this.http.get<ServiceMessage[]>(`${this.baseUrl}/services/${id}/messages`);
+  }
+
+  /** Envia un mensaje del catalogo cerrado del guia. */
+  sendQuickMessage(id: string, code: string): Observable<ServiceMessage> {
+    return this.http.post<ServiceMessage>(`${this.baseUrl}/services/${id}/messages/quick`, { code });
   }
 
   complete(id: string, routeSummary?: string): Observable<ServiceRequest> {

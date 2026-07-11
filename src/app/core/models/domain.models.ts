@@ -138,6 +138,18 @@ export interface ServiceRequest {
   updatedAt?: string;
 }
 
+/** Mensaje rapido operativo (catalogo cerrado, sin chat libre). */
+export interface ServiceMessage {
+  id: string;
+  serviceId: string;
+  senderId: string;
+  senderRole: 'tourist' | 'guide';
+  code: string;
+  body: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
 /** Datos que el socio envia para verificar su llegada al punto. */
 export interface VerifyArrivalPayload {
   code: string;

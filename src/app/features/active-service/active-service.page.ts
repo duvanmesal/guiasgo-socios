@@ -18,7 +18,11 @@ import {
 } from '@ionic/angular/standalone';
 
 import { SERVICE_STATUS_LABELS } from '../../core/constants/catalog.constants';
-import { ServiceRequest, ServiceStatus } from '../../core/models/domain.models';
+import {
+  ServiceMessage,
+  ServiceRequest,
+  ServiceStatus,
+} from '../../core/models/domain.models';
 import {
   ExperienceStop,
   ExperiencesApiService,
@@ -120,6 +124,17 @@ export class ActiveServicePage implements OnDestroy {
   stopUpdating = 0;
   private loadedExperienceId?: string;
 
+  /* Mensajes rapidos: catalogo cerrado del guia + historial en vivo. */
+  messages: ServiceMessage[] = [];
+  sendingCode = '';
+  readonly quickReplies = [
+    { code: 'guide_on_my_way', label: 'Voy en camino' },
+    { code: 'guide_nearby', label: 'Estoy cerca' },
+    { code: 'guide_at_point', label: 'Estoy en el punto' },
+    { code: 'guide_delayed_5', label: 'Me retraso 5 minutos' },
+    { code: 'guide_cannot_find', label: 'No encuentro al turista' },
+  ];
+
   private readonly servicesApi = inject(ServicesApiService);
   private readonly experiencesApi = inject(ExperiencesApiService);
   private readonly realtime = inject(RealtimeService);
@@ -130,6 +145,7 @@ export class ActiveServicePage implements OnDestroy {
 
   private pollTimer?: ReturnType<typeof setInterval>;
   private realtimeSub?: Subscription;
+  private messageSub?: Subscription;
   private joinedServiceId?: string;
   /** Origen de la ultima ruta calculada: evita pedir OSRM en cada lectura GPS. */
   private lastRouteOrigin: MapLatLng | null = null;
@@ -362,6 +378,53 @@ export class ActiveServicePage implements OnDestroy {
     );
   }
 
+  /* ─── Mensajes rapidos ─── */
+
+  /** Chips visibles mientras el servicio esta operativo. */
+  canMessage(service: ServiceRequest): boolean {
+    return ACTIVE_STATUSES.includes(service.status);
+  }
+
+  sendQuick(code: string): void {
+    const service = this.service;
+
+    if (!service || this.sendingCode) {
+      return;
+    }
+
+    this.sendingCode = code;
+
+    this.servicesApi.sendQuickMessage(service.id, code).subscribe({
+      next: (message) => {
+        this.sendingCode = '';
+        this.pushMessage(message);
+      },
+      error: () => {
+        this.sendingCode = '';
+        this.errorMessage = 'No pudimos enviar el mensaje. Intenta de nuevo.';
+      },
+    });
+  }
+
+  private loadMessages(service: ServiceRequest | null): void {
+    if (!service || !this.canMessage(service)) {
+      this.messages = [];
+      return;
+    }
+
+    this.servicesApi.listMessages(service.id).subscribe({
+      next: (messages) => (this.messages = messages),
+      error: () => undefined,
+    });
+  }
+
+  /** Agrega sin duplicar: el propio envio tambien llega por socket. */
+  private pushMessage(message: ServiceMessage): void {
+    if (!this.messages.some((item) => item.id === message.id)) {
+      this.messages = [...this.messages, message];
+    }
+  }
+
   /* ─── Ruta de la experiencia (paradas) ─── */
 
   /** El socio marca en que parada va; el turista lo ve en vivo. */
@@ -506,6 +569,9 @@ export class ActiveServicePage implements OnDestroy {
 
     if (statusChanged) {
       this.replayStateAnim();
+      // El socket trae los mensajes nuevos; el cambio de estado refresca
+      // el historial como respaldo.
+      this.loadMessages(service);
     }
 
     this.syncTracking();
@@ -695,6 +761,13 @@ export class ActiveServicePage implements OnDestroy {
         this.setService(service);
       }
     });
+
+    // Mensajes rapidos en vivo (los propios tambien llegan por la sala).
+    this.messageSub = this.realtime.message$.subscribe((message) => {
+      if (this.service && message.serviceId === this.service.id) {
+        this.pushMessage(message);
+      }
+    });
   }
 
   private ensureJoined(serviceId: string): void {
@@ -726,6 +799,9 @@ export class ActiveServicePage implements OnDestroy {
 
     this.realtimeSub?.unsubscribe();
     this.realtimeSub = undefined;
+
+    this.messageSub?.unsubscribe();
+    this.messageSub = undefined;
 
     if (this.joinedServiceId) {
       this.realtime.leaveService(this.joinedServiceId);

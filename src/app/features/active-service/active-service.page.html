@@ -97,6 +97,36 @@
         </div>
       </section>
 
+      <!-- Mensajes rapidos con el turista (catalogo cerrado) -->
+      <section class="msg-card" *ngIf="canMessage(request)">
+        <p class="eyebrow">Mensajes rápidos</p>
+
+        <ul class="msg-feed" *ngIf="messages.length">
+          <li
+            *ngFor="let message of messages"
+            [class.is-mine]="message.senderRole === 'guide'"
+          >
+            <span class="msg-feed__bubble">{{ message.body }}</span>
+            <small>
+              {{ message.senderRole === 'guide' ? 'Tú' : 'Turista' }}
+            </small>
+          </li>
+        </ul>
+
+        <div class="msg-chips">
+          <button
+            type="button"
+            class="msg-chip"
+            *ngFor="let reply of quickReplies"
+            (click)="sendQuick(reply.code)"
+            [disabled]="sendingCode !== ''"
+          >
+            <ion-spinner *ngIf="sendingCode === reply.code" name="crescent"></ion-spinner>
+            <span *ngIf="sendingCode !== reply.code">{{ reply.label }}</span>
+          </button>
+        </div>
+      </section>
+
       <!-- Ruta de la experiencia: marcar la parada actual -->
       <section class="route-card" *ngIf="request.status === 'in_progress' && routeStops.length">
         <div class="route-card__head">
