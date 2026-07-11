@@ -25,6 +25,13 @@ export interface MapMarker extends MapLatLng {
   kind: 'guide' | 'active';
 }
 
+/** Parada numerada de una ruta de experiencia. */
+export interface MapStop extends MapLatLng {
+  label: string;
+  /** Parada actual del recorrido (se resalta). */
+  current?: boolean;
+}
+
 /**
  * Envoltura reutilizable de MapLibre GL para el mapa operativo del socio:
  * dibuja su posicion en vivo, el punto de encuentro y la ruta estimada,
@@ -44,6 +51,7 @@ export class MapCanvasComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() center: MapLatLng | null = null;
   @Input() zoom = 15;
   @Input() markers: MapMarker[] = [];
+  @Input() stops: MapStop[] = [];
   @Input() route: MapLatLng[] | null = null;
   @Input() meetingPoint: MapLatLng | null = null;
   @Input() autoFit = false;
@@ -56,6 +64,7 @@ export class MapCanvasComponent implements AfterViewInit, OnChanges, OnDestroy {
   private loaded = false;
   private meetingMarker?: Marker;
   private activeMarker?: Marker;
+  private stopMarkers: Marker[] = [];
   private resizeObserver?: ResizeObserver;
   private readonly fallbackCenter: MapLatLng = { lat: 10.4237, lng: -75.5505 };
 
@@ -90,13 +99,19 @@ export class MapCanvasComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (changes['markers']) {
       this.syncMarkers();
     }
+    if (changes['stops']) {
+      this.syncStops();
+    }
     if (changes['route']) {
       this.syncRoute();
     }
     if (changes['meetingPoint']) {
       this.syncMeetingPoint();
     }
-    if (this.autoFit && (changes['route'] || changes['markers'] || changes['meetingPoint'])) {
+    if (
+      this.autoFit &&
+      (changes['route'] || changes['markers'] || changes['stops'] || changes['meetingPoint'])
+    ) {
       this.fitToContent();
     }
   }
@@ -105,6 +120,7 @@ export class MapCanvasComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.resizeObserver?.disconnect();
     this.meetingMarker?.remove();
     this.activeMarker?.remove();
+    this.stopMarkers.forEach((marker) => marker.remove());
     this.map?.remove();
     this.map = undefined;
   }
@@ -163,11 +179,32 @@ export class MapCanvasComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private syncAll(): void {
     this.syncMarkers();
+    this.syncStops();
     this.syncRoute();
     this.syncMeetingPoint();
     if (this.autoFit) {
       this.fitToContent();
     }
+  }
+
+  /** Paradas numeradas de la ruta: marcadores DOM recreados en cada cambio. */
+  private syncStops(): void {
+    this.stopMarkers.forEach((marker) => marker.remove());
+    this.stopMarkers = [];
+
+    if (!this.map) {
+      return;
+    }
+
+    this.stopMarkers = this.stops.map((stop) => {
+      const element = document.createElement('div');
+      element.className = stop.current ? 'stop-pin stop-pin--current' : 'stop-pin';
+      element.textContent = stop.label;
+
+      return new maplibregl.Marker({ element, anchor: 'center' })
+        .setLngLat([stop.lng, stop.lat])
+        .addTo(this.map as MapLibreMap);
+    });
   }
 
   private syncMarkers(): void {
@@ -258,6 +295,7 @@ export class MapCanvasComponent implements AfterViewInit, OnChanges, OnDestroy {
     const points: MapLatLng[] = [
       ...(this.route ?? []),
       ...this.markers,
+      ...this.stops,
       ...(this.meetingPoint ? [this.meetingPoint] : []),
     ];
 

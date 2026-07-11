@@ -67,6 +67,7 @@
             [center]="mapCenter"
             [zoom]="14"
             [markers]="mapMarkers"
+            [stops]="mapStops"
             [route]="mapRoute"
             [meetingPoint]="mapMeeting"
             [autoFit]="true"
@@ -94,6 +95,36 @@
             Waze
           </button>
         </div>
+      </section>
+
+      <!-- Ruta de la experiencia: marcar la parada actual -->
+      <section class="route-card" *ngIf="request.status === 'in_progress' && routeStops.length">
+        <div class="route-card__head">
+          <strong>Ruta del recorrido</strong>
+          <span>{{ routeProgressLabel(request) }}</span>
+        </div>
+        <p class="route-card__hint">
+          Toca la parada en la que están; el turista ve el avance en vivo.
+        </p>
+        <ol class="route-card__list">
+          <li *ngFor="let stop of routeStops">
+            <button
+              type="button"
+              class="route-card__stop"
+              [class.is-done]="request.currentStopOrder && stop.order < request.currentStopOrder"
+              [class.is-current]="stop.order === request.currentStopOrder"
+              (click)="markStop(stop)"
+              [disabled]="stopUpdating !== 0"
+            >
+              <span class="route-card__num">{{ stop.order }}</span>
+              <span class="route-card__title">{{ stop.title }}</span>
+              <ion-spinner *ngIf="stopUpdating === stop.order" name="crescent"></ion-spinner>
+              <span class="route-card__now" *ngIf="stopUpdating !== stop.order && stop.order === request.currentStopOrder">
+                Aquí
+              </span>
+            </button>
+          </li>
+        </ol>
       </section>
 
       <!-- Verificacion de llegada: GPS + PIN del turista -->

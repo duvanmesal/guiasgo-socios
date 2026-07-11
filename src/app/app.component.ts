@@ -10,7 +10,9 @@ import {
   checkmark,
   checkmarkCircle,
   checkmarkCircleOutline,
+  chevronDown,
   chevronForward,
+  chevronUp,
   closeCircleOutline,
   cloudUploadOutline,
   compass,
@@ -23,6 +25,7 @@ import {
   linkOutline,
   locationOutline,
   logOutOutline,
+  mapOutline,
   navigateOutline,
   notificationsOutline,
   openOutline,
@@ -30,6 +33,7 @@ import {
   refreshOutline,
   shieldCheckmarkOutline,
   timeOutline,
+  trashOutline,
   walletOutline,
 } from 'ionicons/icons';
 
@@ -49,7 +53,9 @@ export class AppComponent {
       checkmark,
       checkmarkCircle,
       checkmarkCircleOutline,
+      chevronDown,
       chevronForward,
+      chevronUp,
       closeCircleOutline,
       cloudUploadOutline,
       compass,
@@ -62,6 +68,7 @@ export class AppComponent {
       linkOutline,
       locationOutline,
       logOutOutline,
+      mapOutline,
       navigateOutline,
       notificationsOutline,
       openOutline,
@@ -69,6 +76,7 @@ export class AppComponent {
       refreshOutline,
       shieldCheckmarkOutline,
       timeOutline,
+      trashOutline,
       walletOutline,
     });
   }

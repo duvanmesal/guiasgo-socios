@@ -77,6 +77,12 @@ export const routes: Routes = [
       import('./features/admin/admin-guide-detail.page').then((m) => m.AdminGuideDetailPage),
   },
   {
+    path: 'admin/experiences',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () =>
+      import('./features/admin/admin-experiences.page').then((m) => m.AdminExperiencesPage),
+  },
+  {
     path: '',
     redirectTo: 'welcome',
     pathMatch: 'full',

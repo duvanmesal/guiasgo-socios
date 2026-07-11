@@ -61,6 +61,11 @@ export class ServicesApiService {
     return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/start`, {});
   }
 
+  /** Marca la parada actual de la ruta de la experiencia (in_progress). */
+  setCurrentStop(id: string, order: number): Observable<ServiceRequest> {
+    return this.http.patch<ServiceRequest>(`${this.baseUrl}/services/${id}/current-stop`, { order });
+  }
+
   complete(id: string, routeSummary?: string): Observable<ServiceRequest> {
     return this.http.patch<ServiceRequest>(
       `${this.baseUrl}/services/${id}/complete`,

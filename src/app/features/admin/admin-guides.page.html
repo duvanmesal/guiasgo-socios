@@ -23,6 +23,18 @@
       <p>Revisa sus documentos y aprueba los perfiles que cumplan los requisitos.</p>
     </div>
 
+    <!-- Acceso a la gestion de rutas de experiencias -->
+    <a class="guide-card" routerLink="/admin/experiences">
+      <div class="guide-card__text">
+        <strong>Experiencias y rutas</strong>
+        <small>Paradas, orden y duración de cada recorrido del catálogo</small>
+      </div>
+      <div class="guide-card__side">
+        <ion-icon name="map-outline"></ion-icon>
+        <ion-icon name="chevron-forward"></ion-icon>
+      </div>
+    </a>
+
     <!-- Contador global de documentos pendientes -->
     <div class="stat-chip" *ngIf="pendingDocumentsTotal > 0">
       <ion-icon name="document-text-outline"></ion-icon>

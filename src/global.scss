@@ -374,6 +374,27 @@ ion-item ion-text {
   100% { transform: scale(2); opacity: 0; }
 }
 
+/* Parada numerada de una ruta de experiencia. */
+.stop-pin {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #09090b;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-family: var(--ion-font-family);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(9, 9, 11, 0.3);
+
+  &--current {
+    background: #d97706;
+    transform: scale(1.15);
+  }
+}
+
 .maplibregl-ctrl-attrib {
   font-size: 9px;
   opacity: 0.5;

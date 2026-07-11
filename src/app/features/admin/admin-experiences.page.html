@@ -1,0 +1,133 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Experiencias y rutas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="content-section admin-layout">
+
+    <!-- Catalogo -->
+    <ng-container *ngIf="!selected">
+      <div class="page-intro">
+        <p class="eyebrow">Operaciones</p>
+        <h1>Rutas de experiencias</h1>
+        <p>Define las paradas que el turista ve al reservar y el socio sigue durante el recorrido.</p>
+      </div>
+
+      <div class="admin-loading" *ngIf="loading">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <p class="error-text" role="alert" *ngIf="errorMessage && !loading">{{ errorMessage }}</p>
+
+      <div class="empty-state" *ngIf="!loading && !errorMessage && experiences.length === 0">
+        <strong>No hay experiencias en el catalogo</strong>
+        <span>Crea experiencias desde la API de administracion.</span>
+      </div>
+
+      <button
+        type="button"
+        class="exp-card"
+        *ngFor="let experience of experiences"
+        (click)="select(experience)"
+      >
+        <div class="exp-card__text">
+          <strong>{{ experience.title }}</strong>
+          <small>{{ experience.city }} · {{ experience.specialty }}</small>
+        </div>
+        <div class="exp-card__side">
+          <span class="exp-card__stops">
+            {{ experience.stopCount }} paradas
+          </span>
+          <ion-icon name="chevron-forward"></ion-icon>
+        </div>
+      </button>
+    </ng-container>
+
+    <!-- Ruta de la experiencia seleccionada -->
+    <ng-container *ngIf="selected as experience">
+      <div class="page-intro">
+        <p class="eyebrow">{{ experience.city }} · {{ experience.specialty }}</p>
+        <h1>{{ experience.title }}</h1>
+        <p *ngIf="stops.length">
+          {{ stops.length }} paradas · ≈ {{ totalMinutes() | number: '1.0-0' }} min de recorrido
+        </p>
+      </div>
+
+      <ion-button fill="clear" size="small" class="btn-back-list" (click)="backToList()">
+        <ion-icon slot="start" name="arrow-back"></ion-icon>
+        Volver al catalogo
+      </ion-button>
+
+      <div class="admin-loading" *ngIf="stopsLoading">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <div class="empty-state" *ngIf="!stopsLoading && stops.length === 0">
+        <strong>Esta experiencia aun no tiene ruta</strong>
+        <span>Agrega la primera parada con el formulario de abajo.</span>
+      </div>
+
+      <ol class="stop-list" *ngIf="stops.length">
+        <li class="stop-row" *ngFor="let stop of stops; let first = first; let last = last">
+          <span class="stop-row__num">{{ stop.order }}</span>
+          <div class="stop-row__text">
+            <strong>{{ stop.title }}</strong>
+            <small>
+              {{ stop.latitude | number: '1.4-4' }}, {{ stop.longitude | number: '1.4-4' }}
+              <ng-container *ngIf="stop.estimatedMinutes"> · ≈ {{ stop.estimatedMinutes }} min</ng-container>
+            </small>
+          </div>
+          <div class="stop-row__actions">
+            <button type="button" aria-label="Subir" (click)="move(stop, -1)" [disabled]="first || saving">
+              <ion-icon name="chevron-up"></ion-icon>
+            </button>
+            <button type="button" aria-label="Bajar" (click)="move(stop, 1)" [disabled]="last || saving">
+              <ion-icon name="chevron-down"></ion-icon>
+            </button>
+            <button type="button" class="is-danger" aria-label="Eliminar" (click)="removeStop(stop)" [disabled]="saving">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </div>
+        </li>
+      </ol>
+
+      <!-- Nueva parada -->
+      <section class="stop-form">
+        <strong class="stop-form__title">Agregar parada</strong>
+        <label class="stop-form__field">
+          <span>Nombre</span>
+          <input type="text" [(ngModel)]="draft.title" name="stopTitle" placeholder="Ej. Torre del Reloj" />
+        </label>
+        <label class="stop-form__field">
+          <span>Descripción (opcional)</span>
+          <input type="text" [(ngModel)]="draft.description" name="stopDescription" placeholder="Qué pasa en esta parada" />
+        </label>
+        <div class="stop-form__grid">
+          <label class="stop-form__field">
+            <span>Latitud</span>
+            <input type="text" inputmode="decimal" [(ngModel)]="draft.latitude" name="stopLat" placeholder="10.4233" />
+          </label>
+          <label class="stop-form__field">
+            <span>Longitud</span>
+            <input type="text" inputmode="decimal" [(ngModel)]="draft.longitude" name="stopLng" placeholder="-75.5490" />
+          </label>
+          <label class="stop-form__field">
+            <span>Minutos</span>
+            <input type="text" inputmode="numeric" [(ngModel)]="draft.estimatedMinutes" name="stopMinutes" placeholder="20" />
+          </label>
+        </div>
+        <p class="error-text" role="alert" *ngIf="formError">{{ formError }}</p>
+        <ion-button expand="block" class="btn-add-stop" (click)="addStop()" [disabled]="saving">
+          <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+          <span *ngIf="!saving">Agregar parada</span>
+        </ion-button>
+      </section>
+    </ng-container>
+
+  </div>
+</ion-content>

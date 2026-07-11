@@ -132,6 +132,8 @@ export interface ServiceRequest {
   arrivalVerifiedAt?: string | null;
   arrivalVerificationMethod?: string | null;
   arrivalDistanceMeters?: number | null;
+  /** Parada actual (1..n) de la ruta de la experiencia durante el recorrido. */
+  currentStopOrder?: number | null;
   createdAt?: string;
   updatedAt?: string;
 }

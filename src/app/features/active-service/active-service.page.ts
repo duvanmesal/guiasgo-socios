@@ -1,4 +1,4 @@
-import { CurrencyPipe, DecimalPipe, NgIf } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, inject, NgZone, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +19,10 @@ import {
 
 import { SERVICE_STATUS_LABELS } from '../../core/constants/catalog.constants';
 import { ServiceRequest, ServiceStatus } from '../../core/models/domain.models';
+import {
+  ExperienceStop,
+  ExperiencesApiService,
+} from '../../core/services/experiences-api.service';
 import { GuideLiveLocationService } from '../../core/services/guide-live-location.service';
 import { MapRoutingService } from '../../core/services/map-routing.service';
 import { RealtimeService } from '../../core/services/realtime.service';
@@ -27,6 +31,7 @@ import {
   MapCanvasComponent,
   MapLatLng,
   MapMarker,
+  MapStop,
 } from '../../shared/components/map-canvas/map-canvas.component';
 
 interface PrimaryAction {
@@ -74,6 +79,7 @@ const ACTIVE_STATUSES: ServiceStatus[] = [
     IonTitle,
     IonToolbar,
     MapCanvasComponent,
+    NgFor,
     NgIf,
   ],
 })
@@ -104,11 +110,18 @@ export class ActiveServicePage implements OnDestroy {
   mapRoute: MapLatLng[] | null = null;
   mapMeeting: MapLatLng | null = null;
   mapCenter: MapLatLng | null = null;
+  mapStops: MapStop[] = [];
   /** Distancia (km) y ETA (min) de la ruta estimada hacia el punto. */
   routeDistanceKm: number | null = null;
   routeEtaMin: number | null = null;
 
+  /* Ruta de la experiencia: el socio marca la parada actual en vivo. */
+  routeStops: ExperienceStop[] = [];
+  stopUpdating = 0;
+  private loadedExperienceId?: string;
+
   private readonly servicesApi = inject(ServicesApiService);
+  private readonly experiencesApi = inject(ExperiencesApiService);
   private readonly realtime = inject(RealtimeService);
   private readonly liveLocation = inject(GuideLiveLocationService);
   private readonly routing = inject(MapRoutingService);
@@ -349,13 +362,79 @@ export class ActiveServicePage implements OnDestroy {
     );
   }
 
+  /* ─── Ruta de la experiencia (paradas) ─── */
+
+  /** El socio marca en que parada va; el turista lo ve en vivo. */
+  markStop(stop: ExperienceStop): void {
+    const service = this.service;
+
+    if (
+      !service ||
+      service.status !== 'in_progress' ||
+      this.stopUpdating ||
+      service.currentStopOrder === stop.order
+    ) {
+      return;
+    }
+
+    this.stopUpdating = stop.order;
+
+    this.servicesApi.setCurrentStop(service.id, stop.order).subscribe({
+      next: (updated) => {
+        this.stopUpdating = 0;
+        this.setService(updated);
+      },
+      error: () => {
+        this.stopUpdating = 0;
+        this.errorMessage = 'No pudimos actualizar la parada actual.';
+      },
+    });
+  }
+
+  /** Progreso legible de la ruta ("Parada 2 de 5"). */
+  routeProgressLabel(service: ServiceRequest): string {
+    const current = service.currentStopOrder;
+
+    if (!current) {
+      return `${this.routeStops.length} paradas`;
+    }
+
+    return `Parada ${current} de ${this.routeStops.length}`;
+  }
+
+  /** Carga la ruta una vez por experiencia reservada. */
+  private ensureRouteLoaded(service: ServiceRequest | null): void {
+    if (!service?.experienceId) {
+      this.routeStops = [];
+      this.loadedExperienceId = undefined;
+      return;
+    }
+
+    if (this.loadedExperienceId === service.experienceId) {
+      return;
+    }
+
+    this.loadedExperienceId = service.experienceId;
+    this.experiencesApi.getById(service.experienceId).subscribe({
+      next: (experience) => {
+        this.routeStops = experience.stops ?? [];
+        this.updateOperationalMap();
+      },
+      error: () => {
+        this.routeStops = [];
+      },
+    });
+  }
+
   /* ─── Mapa operativo ─── */
 
-  /** El mapa aparece cuando hay algo que dibujar: mi GPS o el punto. */
+  /** El mapa aparece cuando hay algo que dibujar: GPS, punto o ruta. */
   showMap(service: ServiceRequest): boolean {
     return (
       ACTIVE_STATUSES.includes(service.status) &&
-      (this.hasMeetingCoords(service) || this.liveLocation.position() !== null)
+      (this.hasMeetingCoords(service) ||
+        this.liveLocation.position() !== null ||
+        (service.status === 'in_progress' && this.routeStops.length > 0))
     );
   }
 
@@ -430,6 +509,7 @@ export class ActiveServicePage implements OnDestroy {
     }
 
     this.syncTracking();
+    this.ensureRouteLoaded(service);
     this.updateOperationalMap();
   }
 
@@ -446,6 +526,7 @@ export class ActiveServicePage implements OnDestroy {
       this.mapMarkers = [];
       this.mapRoute = null;
       this.mapMeeting = null;
+      this.mapStops = [];
       this.routeDistanceKm = null;
       this.routeEtaMin = null;
       this.lastRouteOrigin = null;
@@ -454,6 +535,17 @@ export class ActiveServicePage implements OnDestroy {
 
     const meeting = this.meetingLatLng(service);
     this.mapMeeting = meeting;
+
+    // Durante el recorrido el mapa muestra la ruta de la experiencia.
+    this.mapStops =
+      service.status === 'in_progress'
+        ? this.routeStops.map((stop) => ({
+            lat: stop.latitude,
+            lng: stop.longitude,
+            label: String(stop.order),
+            current: stop.order === service.currentStopOrder,
+          }))
+        : [];
 
     const origin: MapLatLng | null = position
       ? { lat: position.latitude, lng: position.longitude }
