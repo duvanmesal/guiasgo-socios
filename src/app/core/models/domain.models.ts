@@ -134,6 +134,8 @@ export interface ServiceRequest {
   arrivalDistanceMeters?: number | null;
   /** Parada actual (1..n) de la ruta de la experiencia durante el recorrido. */
   currentStopOrder?: number | null;
+  /** Preparado para pagos futuros; sin cobro real en esta fase. */
+  paymentStatus?: string;
   createdAt?: string;
   updatedAt?: string;
 }

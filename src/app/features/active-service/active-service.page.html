@@ -264,14 +264,37 @@
         </section>
       </ng-container>
 
+      <!-- Desglose del precio estimado (pago en efectivo, sin pasarela) -->
+      <section class="price-block" *ngIf="request.status !== 'completed'">
+        <div class="price-block__head">
+          <p class="eyebrow">Desglose del precio</p>
+          <span class="price-block__mode">{{ pricingLabel(request) }}</span>
+        </div>
+        <dl class="price-block__rows">
+          <div *ngIf="hourlyRate(request) as rate">
+            <dt>Tarifa por hora</dt>
+            <dd>{{ rate | currency: 'COP':'symbol-narrow':'1.0-0' }}</dd>
+          </div>
+          <div *ngIf="request.estimatedDurationHours">
+            <dt>Duración estimada</dt>
+            <dd>{{ request.estimatedDurationHours }} h</dd>
+          </div>
+          <div class="is-total">
+            <dt>Total estimado</dt>
+            <dd>{{ request.estimatedPrice | currency: 'COP':'symbol-narrow':'1.0-0' }}</dd>
+          </div>
+        </dl>
+      </section>
+
       <!-- Cierre -->
       <section class="service-card service-card--final" *ngIf="request.status === 'completed'">
         <ion-icon name="checkmark-circle"></ion-icon>
         <h2>Servicio completado</h2>
         <p>
-          Total del servicio:
+          Precio final sugerido:
           <strong>{{ request.estimatedPrice | currency: 'COP':'symbol-narrow':'1.0-0' }}</strong>
         </p>
+        <p class="final-note">Acuerda el pago en efectivo con el turista; aún no hay cobros en la app.</p>
         <ion-button expand="block" fill="outline" (click)="goHome()">Volver al inicio</ion-button>
       </section>
 

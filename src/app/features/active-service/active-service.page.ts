@@ -544,6 +544,21 @@ export class ActiveServicePage implements OnDestroy {
     }
   }
 
+  /* ─── Desglose del precio (sin pagos digitales en esta fase) ─── */
+
+  /** Tarifa por hora derivada del estimado (solo modo por hora). */
+  hourlyRate(service: ServiceRequest): number | null {
+    if (service.pricingMode !== 'hourly' || !service.estimatedDurationHours) {
+      return null;
+    }
+
+    return service.estimatedPrice / service.estimatedDurationHours;
+  }
+
+  pricingLabel(service: ServiceRequest): string {
+    return service.pricingMode === 'hourly' ? 'Por hora' : 'Por ruta';
+  }
+
   statusHeadline(status: ServiceStatus): string {
     const copy: Partial<Record<ServiceStatus, string>> = {
       accepted: 'Aceptaste el servicio',

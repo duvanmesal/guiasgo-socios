@@ -92,6 +92,75 @@
   &:active { transform: scale(0.98); }
 }
 
+/* ─── Desglose del precio ─── */
+
+.price-block {
+  padding: 12px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  background: var(--c-surface);
+}
+
+.price-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.price-block__mode {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+  color: var(--c-text-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.price-block__rows {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+
+  div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  dt {
+    color: var(--c-text-2);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--c-text-1);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .is-total {
+    padding-top: 6px;
+    border-top: 1px dashed var(--c-border);
+
+    dt { color: var(--c-text-1); font-weight: 700; }
+    dd { font-size: 15px; font-weight: 800; }
+  }
+}
+
+.final-note {
+  margin: 4px 0 0;
+  color: var(--c-text-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 /* ─── Mensajes rapidos ─── */
 
 .msg-card {
