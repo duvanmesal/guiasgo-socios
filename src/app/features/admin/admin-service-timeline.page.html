@@ -1,0 +1,79 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin/services" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Línea de tiempo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="content-section admin-layout">
+
+    <div class="admin-loading" *ngIf="loading && !timeline">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <p class="error-text" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <ng-container *ngIf="timeline as t">
+
+      <!-- Resumen del servicio -->
+      <section class="tl-card">
+        <p class="eyebrow">{{ labels[t.service.status] || t.service.status }}</p>
+        <h1>{{ t.service.meetingPoint }} · {{ t.service.city }}</h1>
+        <p class="tl-card__meta">
+          {{ t.service.guideName || 'Sin guía asignado' }}
+          · {{ t.service.estimatedPrice | currency: 'COP':'symbol-narrow':'1.0-0' }}
+          <ng-container *ngIf="t.service.arrivalVerifiedAt">
+            · Llegada verificada {{ t.service.arrivalVerifiedAt | date: 'h:mm a' }}
+          </ng-container>
+        </p>
+      </section>
+
+      <!-- Recorrido historico -->
+      <section class="tl-map" *ngIf="mapMarkers.length || mapMeeting">
+        <app-map-canvas
+          [center]="mapCenter"
+          [zoom]="14"
+          [markers]="mapMarkers"
+          [route]="mapRoute"
+          [meetingPoint]="mapMeeting"
+          [autoFit]="true"
+        ></app-map-canvas>
+      </section>
+
+      <!-- Eventos criticos y bitacora -->
+      <section class="tl-card">
+        <strong class="tl-card__title">Eventos ({{ t.events.length }})</strong>
+        <ol class="tl-events">
+          <li *ngFor="let event of t.events" [class.is-critical]="isCritical(event.type)">
+            <span class="tl-events__dot" aria-hidden="true"></span>
+            <div class="tl-events__text">
+              <strong>{{ eventLabel(event.type) }}</strong>
+              <small>{{ event.createdAt | date: 'd MMM, h:mm:ss a' }}</small>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Mensajes auditables -->
+      <section class="tl-card" *ngIf="t.messages.length">
+        <strong class="tl-card__title">Mensajes ({{ t.messages.length }})</strong>
+        <ul class="tl-messages">
+          <li *ngFor="let message of t.messages">
+            <span class="tl-messages__role">{{ message.senderRole === 'tourist' ? 'Turista' : 'Guía' }}</span>
+            <span class="tl-messages__body">{{ message.body }}</span>
+            <small>{{ message.createdAt | date: 'h:mm a' }}</small>
+          </li>
+        </ul>
+      </section>
+
+      <p class="tl-note" *ngIf="t.locations.length">
+        {{ t.locations.length }} ubicaciones registradas durante el servicio.
+      </p>
+
+    </ng-container>
+
+  </div>
+</ion-content>

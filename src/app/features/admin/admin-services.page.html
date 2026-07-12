@@ -1,0 +1,52 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Servicios activos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="content-section admin-layout">
+
+    <div class="page-intro">
+      <p class="eyebrow">Soporte operativo</p>
+      <h1>Servicios en curso</h1>
+      <p>Se actualiza cada 15 segundos; entra a un servicio para ver su línea de tiempo completa.</p>
+    </div>
+
+    <div class="admin-loading" *ngIf="loading && !services.length">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <p class="error-text" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="empty-state" *ngIf="!loading && !errorMessage && services.length === 0">
+      <strong>No hay servicios activos</strong>
+      <span>Cuando un turista solicite un servicio aparecerá aquí en vivo.</span>
+    </div>
+
+    <a
+      class="svc-card"
+      *ngFor="let service of services"
+      [routerLink]="['/admin/services', service.id]"
+    >
+      <div class="svc-card__text">
+        <strong>{{ service.meetingPoint }} · {{ service.city }}</strong>
+        <small>
+          {{ service.guideName || 'Sin guía asignado' }}
+          · {{ service.estimatedPrice | currency: 'COP':'symbol-narrow':'1.0-0' }}
+          · {{ service.updatedAt | date: 'h:mm a' }}
+        </small>
+      </div>
+      <div class="svc-card__side">
+        <span class="svc-card__status" [attr.data-status]="service.status">
+          {{ labels[service.status] || service.status }}
+        </span>
+        <ion-icon name="chevron-forward"></ion-icon>
+      </div>
+    </a>
+
+  </div>
+</ion-content>
