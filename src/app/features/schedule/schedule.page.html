@@ -1,0 +1,148 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Agenda y zona</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="content-section schedule-layout">
+
+    <div class="page-intro">
+      <p class="eyebrow">Disponibilidad avanzada</p>
+      <h1>Cuándo y dónde trabajas</h1>
+      <p>
+        "Disponible ahora" sigue siendo tu interruptor inmediato; aquí defines
+        el horario, los bloqueos y la zona en la que el matching te encuentra.
+      </p>
+    </div>
+
+    <div class="schedule-loading" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <p class="error-text" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="feedback-text" *ngIf="feedback">{{ feedback }}</p>
+
+    <ng-container *ngIf="!loading">
+
+      <!-- Horario semanal -->
+      <section class="sched-card">
+        <strong class="sched-card__title">Horario semanal</strong>
+        <p class="sched-card__hint">
+          Sin días activos recibes solicitudes a toda hora.
+        </p>
+
+        <div class="day-row" *ngFor="let day of days">
+          <ion-toggle
+            [(ngModel)]="day.enabled"
+            [name]="'day-' + day.weekday"
+            [attr.aria-label]="day.label"
+          ></ion-toggle>
+          <span class="day-row__label">{{ day.label }}</span>
+          <div class="day-row__times" [class.is-off]="!day.enabled">
+            <input type="time" [(ngModel)]="day.startTime" [name]="'start-' + day.weekday" [disabled]="!day.enabled" />
+            <span>–</span>
+            <input type="time" [(ngModel)]="day.endTime" [name]="'end-' + day.weekday" [disabled]="!day.enabled" />
+          </div>
+        </div>
+
+        <ion-button expand="block" class="btn-save" (click)="saveSlots()" [disabled]="savingSlots">
+          <ion-spinner *ngIf="savingSlots" name="crescent"></ion-spinner>
+          <span *ngIf="!savingSlots">Guardar horario</span>
+        </ion-button>
+      </section>
+
+      <!-- Bloqueos puntuales -->
+      <section class="sched-card">
+        <strong class="sched-card__title">Bloqueos puntuales</strong>
+        <p class="sched-card__hint">
+          Vacaciones o compromisos: en esas fechas no recibes solicitudes.
+        </p>
+
+        <ul class="block-list" *ngIf="blocks.length">
+          <li class="block-row" *ngFor="let block of blocks">
+            <div class="block-row__text">
+              <strong>
+                {{ block.startsAt | date: 'd MMM, h:mm a' }} – {{ block.endsAt | date: 'd MMM, h:mm a' }}
+              </strong>
+              <small *ngIf="block.reason">{{ block.reason }}</small>
+            </div>
+            <button
+              type="button"
+              class="block-row__delete"
+              aria-label="Eliminar bloqueo"
+              (click)="removeBlock(block)"
+              [disabled]="savingBlock"
+            >
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </li>
+        </ul>
+
+        <div class="block-form">
+          <label>
+            <span>Desde</span>
+            <input type="datetime-local" [(ngModel)]="blockDraft.startsAt" name="blockStart" />
+          </label>
+          <label>
+            <span>Hasta</span>
+            <input type="datetime-local" [(ngModel)]="blockDraft.endsAt" name="blockEnd" />
+          </label>
+          <label class="block-form__reason">
+            <span>Motivo (opcional)</span>
+            <input type="text" [(ngModel)]="blockDraft.reason" name="blockReason" placeholder="Ej. Vacaciones" />
+          </label>
+          <ion-button expand="block" fill="outline" class="btn-add-block" (click)="addBlock()" [disabled]="savingBlock">
+            <ion-spinner *ngIf="savingBlock" name="crescent"></ion-spinner>
+            <span *ngIf="!savingBlock">Agregar bloqueo</span>
+          </ion-button>
+        </div>
+      </section>
+
+      <!-- Zona de servicio -->
+      <section class="sched-card">
+        <div class="sched-card__head">
+          <strong class="sched-card__title">Zona de servicio</strong>
+          <ion-toggle [(ngModel)]="areaEnabled" name="areaEnabled" aria-label="Limitar zona"></ion-toggle>
+        </div>
+        <p class="sched-card__hint">
+          Con la zona activa solo recibes solicitudes dentro del radio elegido.
+        </p>
+
+        <div class="area-form" *ngIf="areaEnabled">
+          <div class="area-form__grid">
+            <label>
+              <span>Latitud</span>
+              <input type="text" inputmode="decimal" [(ngModel)]="areaLat" name="areaLat" placeholder="10.4237" />
+            </label>
+            <label>
+              <span>Longitud</span>
+              <input type="text" inputmode="decimal" [(ngModel)]="areaLng" name="areaLng" placeholder="-75.5505" />
+            </label>
+            <label>
+              <span>Radio (km)</span>
+              <input type="text" inputmode="decimal" [(ngModel)]="areaRadius" name="areaRadius" placeholder="15" />
+            </label>
+          </div>
+          <ion-button fill="clear" size="small" class="btn-gps" (click)="useMyLocation()" [disabled]="gpsLoading">
+            <ion-spinner *ngIf="gpsLoading" name="crescent"></ion-spinner>
+            <ng-container *ngIf="!gpsLoading">
+              <ion-icon slot="start" name="locate-outline"></ion-icon>
+              Usar mi ubicación como centro
+            </ng-container>
+          </ion-button>
+        </div>
+
+        <ion-button expand="block" class="btn-save" (click)="saveArea()" [disabled]="savingArea">
+          <ion-spinner *ngIf="savingArea" name="crescent"></ion-spinner>
+          <span *ngIf="!savingArea">{{ areaEnabled ? 'Guardar zona' : 'Quitar restricción de zona' }}</span>
+        </ion-button>
+      </section>
+
+    </ng-container>
+
+  </div>
+</ion-content>

@@ -94,6 +94,18 @@
         <ion-icon class="status-card__chevron" name="chevron-forward"></ion-icon>
       </a>
 
+      <!-- Agenda y zona de servicio -->
+      <a class="status-card" routerLink="/schedule">
+        <div class="status-card__icon">
+          <ion-icon name="calendar-outline"></ion-icon>
+        </div>
+        <div class="status-card__body">
+          <strong>Agenda y zona de servicio</strong>
+          <span>Horario semanal, bloqueos y radio donde recibes solicitudes.</span>
+        </div>
+        <ion-icon class="status-card__chevron" name="chevron-forward"></ion-icon>
+      </a>
+
       <!-- Disponibilidad -->
       <a class="status-card" routerLink="/availability">
         <div class="status-card__icon" [class.is-approved]="profile.isAvailable">

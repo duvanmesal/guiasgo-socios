@@ -1,0 +1,241 @@
+.schedule-layout {
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+.schedule-loading {
+  display: grid;
+  place-items: center;
+  padding: 28px 0;
+  color: var(--c-text-3);
+}
+
+.error-text {
+  margin: 0;
+  color: var(--ion-color-danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.feedback-text {
+  margin: 0;
+  color: var(--c-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ─── Tarjetas de la agenda ─── */
+
+.sched-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  background: var(--c-surface);
+}
+
+.sched-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sched-card__title {
+  color: var(--c-text-1);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.sched-card__hint {
+  margin: -4px 0 2px;
+  color: var(--c-text-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ─── Horario semanal ─── */
+
+.day-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  ion-toggle {
+    flex: none;
+    --track-background-checked: var(--c-accent);
+  }
+}
+
+.day-row__label {
+  min-width: 74px;
+  color: var(--c-text-1);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.day-row__times {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--c-text-3);
+
+  &.is-off { opacity: 0.45; }
+
+  input {
+    width: 92px;
+    min-height: 34px;
+    padding: 0 8px;
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    background: var(--c-surface-2);
+    color: var(--c-text-1);
+    font-family: var(--ion-font-family);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+
+    &:focus { outline: none; border-color: var(--c-text-1); }
+  }
+}
+
+/* ─── Bloqueos ─── */
+
+.block-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.block-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--c-border-muted, var(--c-border));
+  border-radius: 12px;
+  background: var(--c-surface-2);
+}
+
+.block-row__text {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+
+  strong {
+    color: var(--c-text-1);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: var(--c-text-3);
+    font-size: 11.5px;
+  }
+}
+
+.block-row__delete {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--ion-color-danger);
+
+  ion-icon { font-size: 15px; }
+  &:disabled { opacity: 0.5; }
+}
+
+.block-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  label {
+    display: grid;
+    gap: 4px;
+
+    span {
+      color: var(--c-text-3);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    input {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid var(--c-border);
+      border-radius: 10px;
+      background: var(--c-surface-2);
+      color: var(--c-text-1);
+      font-family: var(--ion-font-family);
+      font-size: 13px;
+
+      &:focus { outline: none; border-color: var(--c-text-1); }
+    }
+  }
+}
+
+.block-form__reason,
+.btn-add-block {
+  grid-column: 1 / -1;
+}
+
+/* ─── Zona de servicio ─── */
+
+.area-form__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  label {
+    display: grid;
+    gap: 4px;
+
+    span {
+      color: var(--c-text-3);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    input {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid var(--c-border);
+      border-radius: 10px;
+      background: var(--c-surface-2);
+      color: var(--c-text-1);
+      font-family: var(--ion-font-family);
+      font-size: 13px;
+
+      &:focus { outline: none; border-color: var(--c-text-1); }
+    }
+  }
+}
+
+.btn-gps {
+  justify-self: start;
+  --color: var(--c-text-2);
+}
+
+.btn-save {
+  --background: var(--c-text-1);
+  --color: var(--c-bg);
+  --border-radius: 12px;
+}
